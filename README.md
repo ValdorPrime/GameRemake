@@ -1,1 +1,37 @@
-# GameRemake — Nueva base 3D\n\nReconstrucción independiente de la primera fase del juego. La versión anterior se conserva en el historial y en la rama `remake-threejs-rebuild`.\n\n## Primera versión\n- Menú inicial ligero con entrada directa a la habitación.\n- Escenario 3D construido con Three.js y geometría procedural; no depende de modelos GLB externos.\n- Personaje cuy 3D.\n- Cámara en tercera persona con control táctil.\n- Joystick táctil, salto, correr y teclado.\n- Muebles, cajas, estantería, ventana, túnel y objetos coleccionables.\n\n## Ejecutar\nAbrir `index.html` desde GitHub Pages o un servidor estático. Se requiere conexión a Internet para cargar Three.js desde jsDelivr.\n\n## Controles\n- Móvil: joystick izquierdo, arrastrar sobre el escenario para girar la cámara y botones de acción.\n- PC: WASD o flechas; arrastrar para girar la cámara.\n\n## Siguientes fases\n1. Comprobar entrada, movimiento y controles en Android.\n2. Mejorar modelos, animaciones y decoración del escenario.\n3. Incorporar las mecánicas principales de supervivencia.\n4. Añadir IA y multijugador después de estabilizar la base.\n
+# GameC Remake — La habitación gigante
+
+Remake independiente en desarrollo. El repositorio original `GameC` no se modifica.
+
+## Estado actual: fase 1 — base 3D modular
+- Entrada móvil y menú inicial.
+- Escena 3D en Three.js organizada por módulos.
+- Habitación a escala de roedor con cama, escritorio, armario, estantería, ventana, cajas, túnel y decoración.
+- Personaje roedor 3D de geometría low-poly.
+- Cámara en tercera persona con giro horizontal y vertical mediante arrastre.
+- Joystick táctil, salto y carrera; teclado WASD/flechas y espacio.
+- Colisiones básicas con muebles y límites de habitación.
+
+## Estructura
+- `src/main.js`: punto de entrada.
+- `src/core/Game.js`: ciclo del juego, cámara, física básica.
+- `src/world/Room.js`: habitación y mobiliario.
+- `src/characters/Rodent.js`: personaje.
+- `src/input/Controls.js`: controles táctiles y teclado.
+
+## Ejecutar
+Abrir mediante GitHub Pages o un servidor estático. Se necesita conexión a Internet para cargar Three.js 0.160.0 desde jsDelivr.
+
+## Controles
+- Móvil: joystick izquierdo; arrastrar sobre el escenario para mover la cámara; botones Saltar y Correr.
+- PC: WASD o flechas; espacio para saltar; Shift para correr; arrastrar para girar la cámara.
+
+## Próximas fases
+1. Pulir escala, colisiones, navegación y rendimiento en Android.
+2. Misiones, objetos y mecánicas de supervivencia.
+3. Bots con personalidades y dificultades.
+4. Roles, capturas, rescates y condiciones de victoria.
+5. Multijugador y salas.
+6. Progresión local, interfaz y audio.
+7. Optimización y pruebas.
+
+Las funciones de supervivencia, bots, progresión y multijugador todavía no están implementadas en esta entrega.
