@@ -81,7 +81,8 @@ function sphere(parent,x,y,z,sx,sy,sz,material){const m=new THREE.Mesh(new THREE
 function cylinder(parent,x,y,z,rt,rb,h,material,segments=10){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),material);m.position.set(x,y,z);parent.add(m);return m}
 
 // Habitación y zócalos
-box(scene,'suelo',0,-.3,0,38,.6,28,floorMat);\nbox(scene,'techo',0,10.35,0,38,.5,28,mat(0x62574f));
+box(scene,'suelo',0,-.3,0,38,.6,28,floorMat);
+box(scene,'techo',0,10.35,0,38,.5,28,mat(0x62574f));
 box(scene,'pared fondo',0,5,-14,38,10,.55,wallMat);
 box(scene,'pared izquierda',-19,5,0,.55,10,28,wallMat);
 box(scene,'pared derecha',19,5,0,.55,10,28,wallMat);
