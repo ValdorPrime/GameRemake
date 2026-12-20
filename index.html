@@ -42,17 +42,17 @@ button{font:inherit;font-weight:850;cursor:pointer;border:0}
 <section id="menu"><div class="panel">
 <div class="kicker">GAMEC · NUEVO COMIENZO</div>
 <h1>La habitación<br><span>gigante</span></h1>
-<p>Un pequeño cuy en un mundo enorme. Explora la habitación, descubre sus rincones y recoge los objetos brillantes.</p>
+<p>Un pequeño cuy en una habitación gigantesca. Los muebles, cajas y objetos ahora se elevan sobre ti.</p>
 <label for="playerName">Nombre del personaje</label>
 <input id="playerName" maxlength="14" value="Cuy aventurero" autocomplete="off">
 <button id="start">ENTRAR A LA HABITACIÓN</button>
-<div class="note">Nueva base 3D · Three.js · Controles táctiles</div>
+<div class="note">Mundo a escala diminuta · Three.js · Sombras y luz</div>
 </div></section>
 <header id="hud" class="hidden"><div class="brand">GAME<span>C</span></div><div class="mission"><b>Exploración</b><small id="objective">Encuentra los 3 objetos brillantes</small></div><div class="count" id="count">0 / 3</div></header>
 <div id="controls" class="hidden">
 <div id="stick"><div id="nub"></div></div>
 <div id="actions"><button class="action" id="jump">SALTAR</button><button class="action" id="run">CORRER</button><button class="action gold" id="use">RECOGER</button></div>
-<div id="hint" class="hidden">Acércate a un objeto brillante</div>
+<div id="hint" class="hidden">Acércate al objeto brillante</div>
 <div id="cameraHelp">Arrastra la pantalla para girar la cámara</div>
 </div>
 <script type="module">
@@ -60,31 +60,38 @@ import * as THREE from 'three';
 
 const canvas=document.querySelector('#game');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'low-power'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.shadowMap.enabled=false;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9ab6c0);
-scene.fog=new THREE.Fog(0x9ab6c0,34,78);
+scene.background=new THREE.Color(0x77736d);
+scene.fog=new THREE.Fog(0x77736d,48,95);
 const camera=new THREE.PerspectiveCamera(58,1,.1,120);
-scene.add(new THREE.HemisphereLight(0xffe9d0,0x514456,2.0));
-const sun=new THREE.DirectionalLight(0xffdba7,2.1);sun.position.set(-12,22,10);scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xffe9d0,0x514456,1.15));
+const sun=new THREE.DirectionalLight(0xffe0b8,3.2);sun.position.set(-12,22,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=24;sun.shadow.camera.bottom=-24;scene.add(sun);
+const fill=new THREE.DirectionalLight(0xc5d7e0,.55);fill.position.set(12,8,5);scene.add(fill);
 const mat=(color,roughness=1)=>new THREE.MeshStandardMaterial({color,roughness,flatShading:true});
 const floorMat=mat(0x98775d),wallMat=mat(0xe5d5c3),wood=mat(0x80563d),woodLight=mat(0xb9855b),cream=mat(0xf0d9b8),pink=mat(0xd88e91),fur=mat(0xb87943),dark=mat(0x281d20),gold=mat(0xffd35c,0.55);
 const colliders=[],collectibles=[];
-function box(parent,name,x,y,z,sx,sy,sz,material,collide=false){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.name=name;m.position.set(x,y,z);parent.add(m);if(collide)colliders.push({x,z,r:Math.max(sx,sz)*.48});return m}
-function sphere(parent,x,y,z,sx,sy,sz,material){const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,9),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);parent.add(m);return m}
+function box(parent,name,x,y,z,sx,sy,sz,material,collide=false){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.name=name;m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);if(collide)colliders.push({x,z,r:Math.max(sx,sz)*.48});return m}
+function sphere(parent,x,y,z,sx,sy,sz,material){const m=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 function cylinder(parent,x,y,z,rt,rb,h,material,segments=10){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),material);m.position.set(x,y,z);parent.add(m);return m}
 
 // Habitación y zócalos
-box(scene,'suelo',0,-.3,0,38,.6,28,floorMat);
+box(scene,'suelo',0,-.3,0,38,.6,28,floorMat);\nbox(scene,'techo',0,10.35,0,38,.5,28,mat(0x62574f));
 box(scene,'pared fondo',0,5,-14,38,10,.55,wallMat);
 box(scene,'pared izquierda',-19,5,0,.55,10,28,wallMat);
 box(scene,'pared derecha',19,5,0,.55,10,28,wallMat);
 box(scene,'alfombra',0,.02,1,17,.08,11,mat(0x9e5c56));
 box(scene,'zócalo',0,.22,-13.65,37,.3,.16,wood);
 box(scene,'ventana marco',2,6.2,-13.65,6.5,4.2,.25,wood);
-box(scene,'ventana cristal',2,6.2,-13.48,5.9,3.7,.08,mat(0x8fc5d5));
+box(scene,'paisaje exterior',2,6.2,-13.58,5.7,3.5,.04,mat(0x657c58));
+sphere(scene,-.1,5.5,-13.48,1.7,1.1,.05,mat(0x82936a));
+sphere(scene,3.5,5.4,-13.47,2.1,1.2,.05,mat(0x71875f));
+box(scene,'ventana cristal',2,6.2,-13.42,5.9,3.7,.035,new THREE.MeshStandardMaterial({color:0xc4d7d7,transparent:true,opacity:.16,roughness:.2}));
 box(scene,'cruz ventana vertical',2,6.2,-13.4,.09,3.7,.08,cream);
 box(scene,'cruz ventana horizontal',2,6.2,-13.4,5.9,.09,.08,cream);
 
@@ -118,8 +125,8 @@ sphere(scene,14,3.15,-3,.7,.45,.7,mat(0xe9c77d));
 cylinder(scene,14,.5,3,.6,.6,1,mat(0x9d6452));
 for(let i=0;i<5;i++){const leaf=sphere(scene,14+Math.cos(i*1.25)*.42,1.25+Math.sin(i)*.25,3+Math.sin(i*1.25)*.42,.22,.8,.22,mat(0x587d50));leaf.rotation.z=(i-2)*.18}
 
-// Personaje cuy hecho con geometría Three.js
-const player=new THREE.Group();scene.add(player);
+// Personaje diminuto: el mobiliario y los objetos deben sentirse gigantes a su escala.
+const player=new THREE.Group();scene.add(player);player.scale.setScalar(.46);
 const body=new THREE.Group();player.add(body);
 sphere(body,0,.62,0,.65,.57,.82,fur);
 sphere(body,0,.42,.47,.48,.38,.45,cream);
@@ -136,7 +143,7 @@ sphere(body,0,.37,-.77,.18,.18,.2,fur);
 player.position.set(0,0,8);
 
 // Coleccionables con luz visual
-function addCollectible(x,z){const g=new THREE.Group();g.position.set(x,.9,z);const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.42,0),gold);g.add(gem);const ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.055,6,18),mat(0xffe8a0));ring.rotation.x=Math.PI/2;g.add(ring);const light=new THREE.PointLight(0xffd35c,1.2,4);light.position.y=.3;g.add(light);scene.add(g);collectibles.push({group:g,taken:false});}
+function addCollectible(x,z){const g=new THREE.Group();g.position.set(x,.9,z);const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.72,0),gold);g.add(gem);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.02,.075,8,24),mat(0xffe8a0));ring.rotation.x=Math.PI/2;g.add(ring);const light=new THREE.PointLight(0xffd35c,1.5,6);light.position.y=.3;g.add(light);scene.add(g);collectibles.push({group:g,taken:false});}
 addCollectible(-13,1);addCollectible(5,-2);addCollectible(12,9);
 
 // Estado y controles
@@ -157,7 +164,7 @@ stick.addEventListener('pointerup',releaseStick);stick.addEventListener('pointer
 canvas.addEventListener('pointerdown',e=>{if(!started)return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;yaw-=dx*.006;pitch=THREE.MathUtils.clamp(pitch+dy*.003,.12,.72);drag={x:e.clientX,y:e.clientY,id:e.pointerId}});
 function stopDrag(){drag=null}canvas.addEventListener('pointerup',stopDrag);canvas.addEventListener('pointercancel',stopDrag);
-document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();if(onGround){vy=7.2;onGround=false}});
+document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();if(onGround){vy=4.4;onGround=false}});
 const runButton=document.querySelector('#run');runButton.addEventListener('pointerdown',()=>runButton.classList.add('gold'));['pointerup','pointercancel','pointerleave'].forEach(ev=>runButton.addEventListener(ev,()=>runButton.classList.remove('gold')));
 document.querySelector('#use').addEventListener('click',()=>{if(!nearest)return;nearest.taken=true;scene.remove(nearest.group);nearest=null;collected++;document.querySelector('#count').textContent=collected+' / 3';document.querySelector('#objective').textContent=collected===3?'¡Exploración completada!':'Sigue buscando los objetos';hint.classList.add('hidden')});
 
@@ -166,14 +173,14 @@ function update(dt,now){
  const forward=-axis.y+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
  const strafe=axis.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
  const length=Math.hypot(forward,strafe);
- if(length>.08){const f=forward/Math.max(1,length),s=strafe/Math.max(1,length);const dx=s*Math.cos(yaw)-f*Math.sin(yaw),dz=-s*Math.sin(yaw)-f*Math.cos(yaw);const speed=runButton.classList.contains('gold')?6.8:4.0;player.position.x+=dx*speed*dt;player.position.z+=dz*speed*dt;player.rotation.y=Math.atan2(dx,dz);walkTime+=dt*(speed>5?14:9);body.position.y=Math.abs(Math.sin(walkTime))*.055;}
+ if(length>.08){const f=forward/Math.max(1,length),s=strafe/Math.max(1,length);const dx=s*Math.cos(yaw)-f*Math.sin(yaw),dz=-s*Math.sin(yaw)-f*Math.cos(yaw);const speed=runButton.classList.contains('gold')?3.2:2.0;player.position.x+=dx*speed*dt;player.position.z+=dz*speed*dt;player.rotation.y=Math.atan2(dx,dz);walkTime+=dt*(speed>5?14:9);body.position.y=Math.abs(Math.sin(walkTime))*.055;}
  else body.position.y=THREE.MathUtils.damp(body.position.y,0,10,dt);
  vy-=18*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;onGround=true;}
  player.position.x=THREE.MathUtils.clamp(player.position.x,-17,17);player.position.z=THREE.MathUtils.clamp(player.position.z,-12,12);
  for(const c of colliders){const dx=player.position.x-c.x,dz=player.position.z-c.z,d=Math.hypot(dx,dz),min=c.r+.5;if(d>0&&d<min){player.position.x=c.x+dx/d*min;player.position.z=c.z+dz/d*min;}}
- const follow=7.4,offset=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch)*follow,2+Math.sin(pitch)*follow,Math.cos(yaw)*Math.cos(pitch)*follow);
- camera.position.lerp(new THREE.Vector3(player.position.x+offset.x,player.position.y+offset.y,player.position.z+offset.z),Math.min(1,dt*8));camera.lookAt(player.position.x,player.position.y+.8,player.position.z);
- nearest=null;let best=2.1;for(const item of collectibles){if(item.taken)continue;const d=player.position.distanceTo(new THREE.Vector3(item.group.position.x,0,item.group.position.z));if(d<best){best=d;nearest=item;}}
+ const follow=5.1,offset=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch)*follow,2+Math.sin(pitch)*follow,Math.cos(yaw)*Math.cos(pitch)*follow);
+ camera.position.lerp(new THREE.Vector3(player.position.x+offset.x,player.position.y+offset.y,player.position.z+offset.z),Math.min(1,dt*8));camera.lookAt(player.position.x,player.position.y+.42,player.position.z);
+ nearest=null;let best=1.35;for(const item of collectibles){if(item.taken)continue;const d=Math.hypot(player.position.x-item.group.position.x,player.position.z-item.group.position.z);if(d<best){best=d;nearest=item;}}
  hint.classList.toggle('hidden',!nearest);
  for(const item of collectibles){if(!item.taken){item.group.rotation.y+=dt*.8;item.group.position.y=.9+Math.sin(now*.002+item.group.position.x)*.12;}}
 }
