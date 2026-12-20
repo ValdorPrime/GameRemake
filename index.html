@@ -229,8 +229,8 @@ function update(dt,now){
  vy-=18*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;onGround=true;}
  player.position.x=THREE.MathUtils.clamp(player.position.x,-17,17);player.position.z=THREE.MathUtils.clamp(player.position.z,-12,12);
  for(const c of colliders){const dx=player.position.x-c.x,dz=player.position.z-c.z,d=Math.hypot(dx,dz),min=c.r+.5;if(d>0&&d<min){player.position.x=c.x+dx/d*min;player.position.z=c.z+dz/d*min;}}
- const follow=7.2,offset=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch)*follow,2.0+Math.sin(pitch)*follow,Math.cos(yaw)*Math.cos(pitch)*follow);
- camera.position.lerp(new THREE.Vector3(player.position.x+offset.x,player.position.y+offset.y,player.position.z+offset.z),Math.min(1,dt*8));camera.lookAt(player.position.x,player.position.y+.28,player.position.z);
+ const follow=7.2,targetY=1.15,offset=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch)*follow,Math.sin(pitch)*follow,Math.cos(yaw)*Math.cos(pitch)*follow);
+ camera.position.lerp(new THREE.Vector3(player.position.x+offset.x,player.position.y+targetY+offset.y,player.position.z+offset.z),Math.min(1,dt*8));camera.lookAt(player.position.x,player.position.y+targetY,player.position.z);
  nearest=null;let best=1.35;for(const item of collectibles){if(item.taken)continue;const d=Math.hypot(player.position.x-item.group.position.x,player.position.z-item.group.position.z);if(d<best){best=d;nearest=item;}}
  hint.classList.toggle('hidden',!nearest);
  for(const item of collectibles){if(!item.taken){item.group.rotation.y+=dt*.8;item.group.position.y=.9+Math.sin(now*.002+item.group.position.x)*.12;}}
