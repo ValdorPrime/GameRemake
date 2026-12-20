@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#17151b">
-<title>GameC Remake — Nueva versión</title>
+<meta name="theme-color" content="#211b20">
+<title>GameC Remake — La habitación gigante</title>
 <style>
-:root{color-scheme:dark;--gold:#f4c477;--ink:#17151b;--panel:#211e27}
+:root{color-scheme:dark;--gold:#f3c477;--ink:#211b20}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none}
 #game{position:fixed;inset:0;width:100%;height:100%;display:block}
-#menu{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 40%,#4b3b37aa,#17151bea 70%);overflow:auto;touch-action:pan-y}
+#menu{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 40%,#574039aa,#17151bea 72%);overflow:auto;touch-action:pan-y}
 .panel{width:min(440px,100%);padding:clamp(22px,5vw,34px);border:1px solid #ffffff25;border-radius:26px;background:linear-gradient(145deg,#302932f2,#191820f5);box-shadow:0 24px 90px #0009;text-align:center}
 .kicker{font-size:11px;letter-spacing:4px;font-weight:900;color:var(--gold)}
 h1{font-size:clamp(42px,12vw,62px);line-height:.92;margin:14px 0}h1 span{color:var(--gold)}
@@ -21,221 +21,34 @@ button{font:inherit;font-weight:850;cursor:pointer;border:0}
 .note{font-size:11px;color:#9e929f;margin-top:12px}
 #hud{position:fixed;z-index:2;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:10px;pointer-events:none}
 .brand{font-weight:1000;letter-spacing:1px;text-shadow:0 2px 8px #000}.brand span{color:var(--gold)}
-.mission,.count{background:#17151bd9;border:1px solid #ffffff2b;border-radius:13px;padding:9px 12px;backdrop-filter:blur(10px)}
-.mission{flex:1;min-width:0;display:flex;flex-direction:column}.mission b{font-size:12px}.mission small{font-size:10px;color:#d6cbd1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.count{font-size:13px;font-weight:900}
-#controls{display:none}body.playing #controls{display:block}
-#stick{position:fixed;z-index:3;left:22px;bottom:calc(22px + env(safe-area-inset-bottom));width:142px;height:142px;border-radius:50%;background:#17151b66;border:2px solid #ffffff44;touch-action:none}
-#nub{position:absolute;width:58px;height:58px;left:40px;top:40px;border-radius:50%;background:linear-gradient(145deg,#fff,#c8b9c3);box-shadow:0 5px 18px #0008;border:2px solid #ffffffa0;pointer-events:none}
-#actions{position:fixed;z-index:3;right:18px;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;align-items:flex-end}
-.action{min-width:112px;padding:14px 17px;border-radius:14px;background:#211e27eF;color:#fff;border:1px solid #ffffff45;font-size:11px}
+.info{background:#17151bd9;border:1px solid #ffffff2b;border-radius:13px;padding:9px 12px;backdrop-filter:blur(10px);font-size:12px}
+#controls[hidden],#hud[hidden],#menu[hidden]{display:none}
+#stick{position:fixed;z-index:3;left:18px;bottom:calc(20px + env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:#17151b77;border:2px solid #ffffff44;touch-action:none}
+#nub{position:absolute;width:54px;height:54px;left:37px;top:37px;border-radius:50%;background:linear-gradient(145deg,#fff,#c8b9c3);box-shadow:0 5px 18px #0008;border:2px solid #ffffffa0;pointer-events:none}
+#actions{position:fixed;z-index:3;right:14px;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.action{min-width:102px;padding:14px;border-radius:14px;background:#211e27ed;color:#fff;border:1px solid #ffffff45;font-size:11px}
 .action.gold{background:var(--gold);color:#2b1c1a;border:0}
-#hint{position:fixed;z-index:2;left:50%;bottom:calc(178px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:9px 14px;border-radius:30px;background:#17151bdc;border:1px solid #ffffff35;font-size:11px;white-space:nowrap;pointer-events:none}
 #cameraHelp{position:fixed;z-index:2;top:70px;left:50%;transform:translateX(-50%);padding:7px 12px;background:#17151b99;border-radius:20px;font-size:10px;color:#eee;white-space:nowrap;pointer-events:none}
-.hidden{display:none!important}
-@media(max-width:600px){#stick{width:126px;height:126px;left:14px;bottom:calc(15px + env(safe-area-inset-bottom))}#nub{width:52px;height:52px;left:35px;top:35px}#actions{right:12px;bottom:calc(16px + env(safe-area-inset-bottom))}.action{min-width:98px;padding:13px 12px}.mission{max-width:52vw}}
-@media(orientation:portrait) and (max-width:700px){#cameraHelp{top:74px}}
+@media(max-width:600px){#stick{width:120px;height:120px;left:13px;bottom:calc(14px + env(safe-area-inset-bottom))}#nub{width:50px;height:50px;left:33px;top:33px}#actions{right:11px;bottom:calc(14px + env(safe-area-inset-bottom))}.action{min-width:94px;padding:13px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
 <canvas id="game"></canvas>
 <section id="menu"><div class="panel">
-<div class="kicker">GAMEC · NUEVO COMIENZO</div>
+<div class="kicker">GAMEC · REMAKE</div>
 <h1>La habitación<br><span>gigante</span></h1>
-<p>Un pequeño cuy en una habitación gigantesca. Los muebles, cajas y objetos ahora se elevan sobre ti.</p>
+<p>Explora una habitación enorme desde la perspectiva de un pequeño roedor.</p>
 <label for="playerName">Nombre del personaje</label>
 <input id="playerName" maxlength="14" value="Cuy aventurero" autocomplete="off">
 <button id="start">ENTRAR A LA HABITACIÓN</button>
-<div class="note">Mundo a escala diminuta · Three.js · Sombras y luz</div>
+<div class="note">Primera fase · Exploración y movimiento 3D</div>
 </div></section>
-<header id="hud" class="hidden"><div class="brand">GAME<span>C</span></div><div class="mission"><b>Exploración</b><small id="objective">Encuentra los 3 objetos brillantes</small></div><div class="count" id="count">0 / 3</div></header>
-<div id="controls" class="hidden">
+<header id="hud" hidden><div class="brand">GAME<span>C</span></div><div class="info" id="playerLabel">Explorador</div><div class="info">Exploración libre</div></header>
+<div id="controls" hidden>
 <div id="stick"><div id="nub"></div></div>
-<div id="actions"><button class="action" id="jump">SALTAR</button><button class="action" id="run">CORRER</button><button class="action gold" id="use">RECOGER</button></div>
-<div id="hint" class="hidden">Acércate al objeto brillante</div>
-<div id="cameraHelp">Arrastra en cualquier dirección para mirar alrededor</div>
+<div id="actions"><button class="action" id="jump">SALTAR</button><button class="action gold" id="run">CORRER</button></div>
+<div id="cameraHelp">Arrastra sobre el escenario para mirar arriba, abajo y alrededor</div>
 </div>
-<script type="module">
-import * as THREE from 'three';
-
-const canvas=document.querySelector('#game');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'low-power'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x77736d);
-scene.fog=new THREE.Fog(0x77736d,48,95);
-const camera=new THREE.PerspectiveCamera(58,1,.1,120);
-scene.add(new THREE.HemisphereLight(0xffe9d0,0x514456,1.15));
-const sun=new THREE.DirectionalLight(0xffe0b8,3.2);sun.position.set(-12,22,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=24;sun.shadow.camera.bottom=-24;scene.add(sun);
-const fill=new THREE.DirectionalLight(0xc5d7e0,.55);fill.position.set(12,8,5);scene.add(fill);
-const mat=(color,roughness=1)=>new THREE.MeshStandardMaterial({color,roughness,flatShading:true});
-function proceduralTexture(base,grain,kind='wood'){
- const cv=document.createElement('canvas');cv.width=256;cv.height=256;const ctx=cv.getContext('2d');
- ctx.fillStyle=base;ctx.fillRect(0,0,256,256);
- if(kind==='wood'){
-  for(let i=0;i<95;i++){const y=Math.random()*256;ctx.strokeStyle=grain;ctx.globalAlpha=.08+Math.random()*.15;ctx.lineWidth=.5+Math.random()*2;ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(70,y-8,170,y+8,256,y+(Math.random()-.5)*12);ctx.stroke();}
- }else{
-  for(let i=0;i<2400;i++){ctx.fillStyle=grain;ctx.globalAlpha=Math.random()*.13;ctx.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*3,1+Math.random()*3);}
- }
- ctx.globalAlpha=1;const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);return t;
-}
-const woodTexture=proceduralTexture('#80563d','#e0b080','wood');
-const fabricTexture=proceduralTexture('#8d5555','#e8b9a7','fabric');
-const detailedWood=new THREE.MeshStandardMaterial({map:woodTexture,roughness:.86});
-const detailedFabric=new THREE.MeshStandardMaterial({map:fabricTexture,roughness:1});
-const floorMat=mat(0x98775d),wallMat=mat(0xe5d5c3),wood=mat(0x80563d),woodLight=mat(0xb9855b),cream=mat(0xf0d9b8),pink=mat(0xd88e91),fur=mat(0xb87943),dark=mat(0x281d20),gold=mat(0xffd35c,0.55);
-const colliders=[],collectibles=[];
-function box(parent,name,x,y,z,sx,sy,sz,material,collide=false){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.name=name;m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);if(collide)colliders.push({x,z,r:Math.max(sx,sz)*.48});return m}
-function sphere(parent,x,y,z,sx,sy,sz,material){const m=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-function cylinder(parent,x,y,z,rt,rb,h,material,segments=10){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),material);m.position.set(x,y,z);parent.add(m);return m}
-
-// Habitación y zócalos
-box(scene,'suelo',0,-.3,0,38,.6,28,floorMat);
-box(scene,'techo',0,10.35,0,38,.5,28,mat(0x62574f));
-box(scene,'pared fondo',0,5,-14,38,10,.55,wallMat);
-box(scene,'pared izquierda',-19,5,0,.55,10,28,wallMat);
-box(scene,'pared derecha',19,5,0,.55,10,28,wallMat);
-box(scene,'alfombra',0,.02,1,17,.08,11,detailedFabric);
-for(let i=0;i<9;i++){box(scene,'borde tejido',-7.7+i*1.92,.07,-4.35,.035,.012,.12,cream);box(scene,'borde tejido',-7.7+i*1.92,.07,6.35,.035,.012,.12,cream);}
-
-box(scene,'zócalo',0,.22,-13.65,37,.3,.16,wood);
-box(scene,'ventana marco',2,6.2,-13.65,6.5,4.2,.25,wood);
-box(scene,'paisaje exterior',2,6.2,-13.58,5.7,3.5,.04,mat(0x657c58));
-sphere(scene,-.1,5.5,-13.48,1.7,1.1,.05,mat(0x82936a));
-sphere(scene,3.5,5.4,-13.47,2.1,1.2,.05,mat(0x71875f));
-box(scene,'ventana cristal',2,6.2,-13.42,5.9,3.7,.035,new THREE.MeshStandardMaterial({color:0xc4d7d7,transparent:true,opacity:.16,roughness:.2}));
-box(scene,'cruz ventana vertical',2,6.2,-13.4,.09,3.7,.08,cream);
-box(scene,'cruz ventana horizontal',2,6.2,-13.4,5.9,.09,.08,cream);
-
-// Cama con cabecera, colchón, almohada y manta
-box(scene,'cama base',-10,.75,-7,7.5,.7,4.5,wood,true);
-box(scene,'colchón',-10,1.18,-7,7.35,.35,4.35,cream);
-box(scene,'cabecera',-10,1.9,-9.15,7.5,2,.28,woodLight,true);
-box(scene,'almohada',-10,1.43,-8.55,2.4,.25,1.2,mat(0xf8eee0));
-box(scene,'manta',-10,1.4,-5.4,7.2,.18,1.2,mat(0x9a5960));
-// Escritorio, cajonera y silla
-box(scene,'mesa tapa',10,2,-9,6.5,.35,2.8,woodLight,true);
-for(const x of [7.2,12.8])for(const z of [-10,-8])box(scene,'pata mesa',x,1,z,.22,2,.22,wood);
-box(scene,'cajonera',12.4,1,-8.7,1.2,1.8,2.1,wood,true);
-for(let i=0;i<3;i++){box(scene,'cajón',11.77,1.55-i*.52,-7.62,1.05,.42,.08,woodLight);sphere(scene,11.77,1.55-i*.52,-7.52,.07,.07,.07,dark)}
-cylinder(scene,10,3,-9,.13,.13,1.8,mat(0xf0d7a4));
-// Estantería con repisas y libros
-box(scene,'estantería fondo',-5,3,-12.8,5.2,5.8,.35,wood,true);
-for(let y of [.6,2.2,3.8,5.3])box(scene,'repisa',-5,y,-12.45,5.2,.18,.65,woodLight);
-const bookMats=[mat(0x9c514a),mat(0x456b70),mat(0xd5aa60),mat(0x6d587e)];
-for(let i=0;i<13;i++){let x=-7.2+(i%5)*.9,y=.95+Math.floor(i/5)*1.6;box(scene,'libro',x,y,-12.05,.55,.95,.38,bookMats[i%4])}
-// Cajas, túnel y bloques
-box(scene,'caja grande',8,.9,6,2.3,1.8,2.2,woodLight,true);
-box(scene,'caja tapa',8,1.85,6,2.4,.15,2.3,wood);
-box(scene,'caja pequeña',5.3,.55,7.2,1.5,1.1,1.5,wood,true);
-const tunnel=new THREE.Mesh(new THREE.TorusGeometry(1.05,.28,8,18,Math.PI),mat(0x6f5144));tunnel.rotation.z=Math.PI/2;tunnel.position.set(-2,1,5);scene.add(tunnel);
-box(scene,'bloque azul',-6,.5,6,1.2,1,1.2,mat(0x5e8290),true);
-box(scene,'bloque amarillo',-4,.4,7.6,1.1,.8,1.1,mat(0xd7b65e),true);
-// Armario alto, puertas, tiradores y cajones: escala monumental para el pequeño roedor.
-box(scene,'armario',15,4.2,-10.5,6.2,8.2,2.2,detailedWood,true);
-box(scene,'puerta armario izquierda',13.55,4.2,-9.34,2.8,7.7,.12,woodLight);
-box(scene,'puerta armario derecha',16.45,4.2,-9.34,2.8,7.7,.12,woodLight);
-for(const x of [12.7,14.4,15.6,17.3]){cylinder(scene,x,4.1,-9.15,.09,.09,.55,gold,8);}
-for(let y of [1.2,2.1,3.0]){box(scene,'cajón armario',15,y,-9.15,5.4,.72,.12,wood);sphere(scene,15,y,-9.04,.11,.11,.08,gold);}
-box(scene,'marco armario superior',15,8.35,-9.25,6.5,.22,.3,woodLight);
-// Escritorio: monitor, teclado, cuadernos, taza y lámpara articulada
-box(scene,'monitor',9.4,3.2,-10.25,2.6,1.75,.18,dark);
-box(scene,'pantalla',9.4,3.2,-10.13,2.35,1.48,.025,mat(0x263b46));
-box(scene,'brillo pantalla',9.4,3.2,-10.105,2.2,1.32,.012,mat(0x52717a));
-box(scene,'base monitor',9.4,2.25,-10.2,.22,.7,.22,wood);
-box(scene,'teclado',9.5,2.22,-8.75,2.5,.12,.8,dark);
-for(let row=0;row<4;row++)for(let col=0;col<11;col++)box(scene,'tecla',8.42+col*.21,2.3,-9.05+row*.18,.14,.035,.11,cream);
-cylinder(scene,11.5,2.35,-8.9,.35,.35,.45,mat(0xe6dfd0),12);
-cylinder(scene,11.5,2.59,-8.9,.27,.27,.035,mat(0x5a3428),12);
-box(scene,'cuaderno',7.2,2.22,-8.7,1.3,.12,.9,mat(0x52717a));
-for(let i=0;i<5;i++)box(scene,'hojas cuaderno',7.2,2.3+i*.018,-8.7,1.22,.012,.82,cream);
-// Cuadros grandes en pared, marcos con ilustraciones abstractas 3D
-for(let i=0;i<3;i++){const x=-12+i*5;box(scene,'marco cuadro',x,7.4,-13.55,3.3,2.5,.22,wood);box(scene,'lienzo cuadro',x,7.4,-13.4,2.95,2.15,.035,mat([0x657d78,0xb47a61,0x7e7189][i]));sphere(scene,x-.45,7.45,-13.34,.65,.7,.035,mat(0xe2c28a));sphere(scene,x+.55,7.1,-13.33,.55,.4,.035,mat(0x53665b));}
-// Libros, ropa y pequeños objetos en el suelo
-for(let i=0;i<4;i++){const b=box(scene,'libro tirado',-13+i*.65,.16,4.2+i*.13,1.0,.22,.72,bookMats[i%4]);b.rotation.y=(i-1.5)*.16;}
-const laundry=cylinder(scene,5,.65,-1.5,.85,.85,1.3,mat(0x9a8c7b),16);
-for(let i=0;i<3;i++)sphere(scene,5+(i-1)*.35,1.3,-1.5,.34,.18,.3,[mat(0xb5a6a0),mat(0x6f8790),mat(0xd5c4a9)][i]);
-// Zócalos, listones del suelo y detalles arquitectónicos
-for(let i=0;i<18;i++)box(scene,'junta suelo',-17+i*2,.012,0,.018,.012,26,mat(0x6f503d));
-for(let y of [9.4]){box(scene,'moldura pared',0,y,-13.62,37,.18,.18,woodLight);box(scene,'moldura lateral',-18.62,y,0,.18,.18,27,woodLight);box(scene,'moldura lateral',18.62,y,0,.18,.18,27,woodLight);}
-// Lámpara de techo con luz cálida y lámpara de mesa
-cylinder(scene,0,9.4,0,.07,.07,1.7,dark,10);
-sphere(scene,0,8.45,0,.8,.42,.8,mat(0xe9d5a9));
-const ceilingLight=new THREE.PointLight(0xffd7a0,1.7,20);ceilingLight.position.set(0,8.1,0);scene.add(ceilingLight);
-const deskGlow=new THREE.PointLight(0xffc77d,1.1,9);deskGlow.position.set(11.2,3.2,-8.8);scene.add(deskGlow);
-// Cortinas y pliegues junto a la ventana
-for(const x of [-1.8,5.8]){box(scene,'cortina',x,6.2,-13.1,1.15,4.6,.28,mat(0x9a7770));for(let i=0;i<5;i++)box(scene,'pliegue cortina',x-0.42+i*.2,6.2,-12.92,.035,4.35,.06,mat(0xc09a8c));}
-// Lámpara y maceta
-cylinder(scene,14,1.5,-3,.08,.08,3,wood);
-sphere(scene,14,3.15,-3,.7,.45,.7,mat(0xe9c77d));
-cylinder(scene,14,.5,3,.6,.6,1,mat(0x9d6452));
-for(let i=0;i<5;i++){const leaf=sphere(scene,14+Math.cos(i*1.25)*.42,1.25+Math.sin(i)*.25,3+Math.sin(i*1.25)*.42,.22,.8,.22,mat(0x587d50));leaf.rotation.z=(i-2)*.18}
-
-// Personaje diminuto: el mobiliario y los objetos deben sentirse gigantes a su escala.
-const player=new THREE.Group();scene.add(player);player.scale.setScalar(.25);
-const body=new THREE.Group();player.add(body);
-sphere(body,0,.62,0,.65,.57,.82,fur);
-sphere(body,0,.42,.47,.48,.38,.45,cream);
-sphere(body,0,.98,.52,.47,.48,.48,fur);
-for(const side of [-1,1]){
- sphere(body,side*.29,1.37,.43,.18,.36,.13,pink);
- sphere(body,side*.16,1.05,.91,.065,.07,.05,dark);
- sphere(body,side*.3,.78,.82,.15,.11,.08,cream);
- sphere(body,side*.3,.79,.9,.035,.035,.025,dark);
- sphere(body,side*.36,.14,.27,.16,.15,.25,cream);
-}
-sphere(body,0,.91,.98,.09,.07,.07,pink);
-sphere(body,0,.37,-.77,.18,.18,.2,fur);
-player.position.set(0,0,8);
-
-// Coleccionables con luz visual
-function addCollectible(x,z){const g=new THREE.Group();g.position.set(x,.9,z);const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.72,0),gold);g.add(gem);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.02,.075,8,24),mat(0xffe8a0));ring.rotation.x=Math.PI/2;g.add(ring);const light=new THREE.PointLight(0xffd35c,1.5,6);light.position.y=.3;g.add(light);scene.add(g);collectibles.push({group:g,taken:false});}
-addCollectible(-13,1);addCollectible(5,-2);addCollectible(12,9);
-
-// Estado y controles
-let started=false,axis={x:0,y:0},yaw=0,pitch=.34,drag=null,vy=0,onGround=true,nearest=null,collected=0,walkTime=0,last=performance.now();
-const keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true});window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
-const menu=document.querySelector('#menu'),hud=document.querySelector('#hud'),controls=document.querySelector('#controls'),hint=document.querySelector('#hint');
-document.querySelector('#start').addEventListener('click',()=>{if(started)return;started=true;menu.classList.add('hidden');hud.classList.remove('hidden');controls.classList.remove('hidden');document.body.classList.add('playing');resize();});
-function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
-window.addEventListener('resize',resize);resize();
-
-// Joystick virtual independiente de librerías externas
-const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');let stickId=null;
-function setStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=r.width*.34,len=Math.hypot(dx,dy),scale=len>max?max/len:1;dx*=scale;dy*=scale; nub.style.transform='translate('+dx+'px,'+dy+'px)';axis={x:dx/max,y:dy/max};}
-stick.addEventListener('pointerdown',e=>{e.preventDefault();stickId=e.pointerId;stick.setPointerCapture(stickId);setStick(e)});
-stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)setStick(e)});
-function releaseStick(e){if(e.pointerId!==stickId)return;stickId=null;axis={x:0,y:0};nub.style.transform='translate(0,0)';}
-stick.addEventListener('pointerup',releaseStick);stick.addEventListener('pointercancel',releaseStick);
-canvas.addEventListener('pointerdown',e=>{if(!started)return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture(e.pointerId)});
-canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;yaw-=dx*.007;pitch=THREE.MathUtils.clamp(pitch+dy*.006,-.12,1.08);drag={x:e.clientX,y:e.clientY,id:e.pointerId}});
-function stopDrag(){drag=null}canvas.addEventListener('pointerup',stopDrag);canvas.addEventListener('pointercancel',stopDrag);
-document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();if(onGround){vy=4.4;onGround=false}});
-const runButton=document.querySelector('#run');runButton.addEventListener('pointerdown',()=>runButton.classList.add('gold'));['pointerup','pointercancel','pointerleave'].forEach(ev=>runButton.addEventListener(ev,()=>runButton.classList.remove('gold')));
-document.querySelector('#use').addEventListener('click',()=>{if(!nearest)return;nearest.taken=true;scene.remove(nearest.group);nearest=null;collected++;document.querySelector('#count').textContent=collected+' / 3';document.querySelector('#objective').textContent=collected===3?'¡Exploración completada!':'Sigue buscando los objetos';hint.classList.add('hidden')});
-
-function update(dt,now){
- if(!started)return;
- const forward=-axis.y+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
- const strafe=axis.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
- const length=Math.hypot(forward,strafe);
- if(length>.08){const f=forward/Math.max(1,length),s=strafe/Math.max(1,length);const dx=s*Math.cos(yaw)-f*Math.sin(yaw),dz=-s*Math.sin(yaw)-f*Math.cos(yaw);const speed=runButton.classList.contains('gold')?3.2:2.0;player.position.x+=dx*speed*dt;player.position.z+=dz*speed*dt;player.rotation.y=Math.atan2(dx,dz);walkTime+=dt*(speed>5?14:9);body.position.y=Math.abs(Math.sin(walkTime))*.055;}
- else body.position.y=THREE.MathUtils.damp(body.position.y,0,10,dt);
- vy-=18*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;onGround=true;}
- player.position.x=THREE.MathUtils.clamp(player.position.x,-17,17);player.position.z=THREE.MathUtils.clamp(player.position.z,-12,12);
- for(const c of colliders){const dx=player.position.x-c.x,dz=player.position.z-c.z,d=Math.hypot(dx,dz),min=c.r+.5;if(d>0&&d<min){player.position.x=c.x+dx/d*min;player.position.z=c.z+dz/d*min;}}
- const follow=7.2,targetY=1.15,offset=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch)*follow,Math.sin(pitch)*follow,Math.cos(yaw)*Math.cos(pitch)*follow);
- camera.position.lerp(new THREE.Vector3(player.position.x+offset.x,player.position.y+targetY+offset.y,player.position.z+offset.z),Math.min(1,dt*8));camera.lookAt(player.position.x,player.position.y+targetY,player.position.z);
- nearest=null;let best=1.35;for(const item of collectibles){if(item.taken)continue;const d=Math.hypot(player.position.x-item.group.position.x,player.position.z-item.group.position.z);if(d<best){best=d;nearest=item;}}
- hint.classList.toggle('hidden',!nearest);
- for(const item of collectibles){if(!item.taken){item.group.rotation.y+=dt*.8;item.group.position.y=.9+Math.sin(now*.002+item.group.position.x)*.12;}}
-}
-function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;update(dt,now);renderer.render(scene,camera);}
-requestAnimationFrame(frame);
-</script>
+<script type="module" src="./src/main.js"></script>
 </body></html>
