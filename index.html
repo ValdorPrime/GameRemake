@@ -25,7 +25,8 @@ const arch=new T.Mesh(new T.TorusGeometry(1.05,.35,8,16,Math.PI),mat(0x5e8290));
 for(let i=0;i<4;i++)box('libro',-5+i*1.1,.28+i*.24,9,1.4,.5,2,[mat(0x9a4d43),mat(0x4e7184),mat(0xd2a34e),mat(0x687e59)][i],false);
 for(let i=0;i<5;i++){const b=box('bloque',12+i%2,.55,3+Math.floor(i/2)*1.3,1.1,1.1,1.1,[mat(0xc75c4e),mat(0xe2b75c),mat(0x628b8a)][i%3]);}
 box('ventana',2,6.3,-13.55,6,4,.2,mat(0x8fc1d4),false);
-// Detalles de escala doméstica: cabecera, cajones, patas y decoración.\nbox('cabecera',-11,2.35,-11.45,10,.55,.35,mat(0x69422f),false);for(let i=0;i<3;i++){box('cajón escritorio',7.3,1.85+i*.42,-7.1,2.2,.32,.18,mat(0xb17b4e),false);box('tirador',7.3,1.85+i*.42,-6.98,.35,.07,.06,mat(0xe0bd80),false)}\nbox('alfombra borde',0,.015,1,17.5,.04,11.5,mat(0x60443f),false);box('estante',-5,4.2,-12.9,7,.35,.7,mat(0x805238),false);for(let i=0;i<5;i++)box('libro estante',-7.7+i*1.2,4.75,-12.9,.7,.8,.45,[mat(0x9a4d43),mat(0x4e7184),mat(0xd2a34e),mat(0x687e59)][i],false);
+// Detalles de escala doméstica: cabecera, cajones, patas y decoración.\nbox('cabecera',-11,2.35,-11.45,10,.55,.35,mat(0x69422f),false);for(let i=0;i<3;i++){box('cajón escritorio',7.3,1.85+i*.42,-7.1,2.2,.32,.18,mat(0xb17b4e),false);box('tirador',7.3,1.85+i*.42,-6.98,.35,.07,.06,mat(0xe0bd80),false)}\nbox('alfombra borde',0,.015,1,17.5,.04,11.5,mat(0x60443f),false);box('estante',-5,4.2,-12.9,7,.35,.7,mat(0x805238),false);
+for(let i=0;i<5;i++)box('libro estante',-7.7+i*1.2,4.75,-12.9,.7,.8,.45,[mat(0x9a4d43),mat(0x4e7184),mat(0xd2a34e),mat(0x687e59)][i],false);
 const rugStripe=mat(0xb97862);for(let i=0;i<5;i++)box('detalle alfombra',-6+i*3.0,.075,1,1.2,.025,.09,rugStripe,false);
 [[-4,0,0],[7,0,-3],[-13,0,9]].forEach(([x,y,z],i)=>{const g=new T.Group();g.position.set(x,.55,z);const orb=new T.Mesh(new T.IcosahedronGeometry(.38,1),mat([0xf4c45e,0x79d5cf,0xe98d91][i]));g.add(orb);const ring=new T.Mesh(new T.TorusGeometry(.62,.055,6,18),mat(0xffe9a7));ring.rotation.x=Math.PI/2;g.add(ring);scene.add(g);g.userData.taken=false;items.push(g)});
 const player=new T.Group();player.scale.setScalar(1.22);scene.add(player);const fur=mat(0xb97843),cream=mat(0xf0d8b2),pink=mat(0xd98e91),dark=mat(0x251b20);
@@ -43,8 +44,10 @@ $('jump').onpointerdown=e=>{e.preventDefault();if(ground){vy=7.2;ground=false}};
 $('use').onclick=()=>{if(nearest&&!nearest.userData.taken){nearest.userData.taken=true;nearest.visible=false;collected++;$('counter').textContent=collected+' / 3';$('objective').textContent=collected===3?'¡Exploración completada!':'Sigue buscando los objetos';nearest=null}};
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;if(started){
- let ix=axis.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iz=axis.y+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),d=Math.hypot(ix,iz);
- if(d>.08){ix/=Math.max(1,d);iz/=Math.max(1,d);const x=ix*Math.cos(yaw)+iz*Math.sin(yaw),z=-ix*Math.sin(yaw)+iz*Math.cos(yaw);let speed=$('run').classList.contains('active')?7.2:4.1;player.position.x+=x*speed*dt;player.position.z+=z*speed*dt;heading=Math.atan2(x,z);player.rotation.y=heading;walkClock+=dt*(speed>5?13:9)}
+ const strafe=axis.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+ const forward=-axis.y+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
+ const d=Math.hypot(strafe,forward);
+ if(d>.08){const sx=strafe/Math.max(1,d),fw=forward/Math.max(1,d);const x=sx*Math.cos(yaw)-fw*Math.sin(yaw),z=-sx*Math.sin(yaw)-fw*Math.cos(yaw);let speed=$('run').classList.contains('active')?7.2:4.1;player.position.x+=x*speed*dt;player.position.z+=z*speed*dt;heading=Math.atan2(x,z);player.rotation.y=heading;walkClock+=dt*(speed>5?13:9)}
  vy-=18*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;ground=true}
  player.position.x=T.MathUtils.clamp(player.position.x,-17,17);player.position.z=T.MathUtils.clamp(player.position.z,-12,12);
  for(const c of colliders){let dx=player.position.x-c.x,dz=player.position.z-c.z,q=Math.hypot(dx,dz),min=c.r+.48;if(q<min){q=q||.001;player.position.x=c.x+dx/q*min;player.position.z=c.z+dz/q*min}}
