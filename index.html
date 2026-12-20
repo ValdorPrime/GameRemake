@@ -12,6 +12,30 @@
 <canvas id="game"></canvas><div id="rotateNotice"><div><span>↻</span>Gira tu celular para jugar en horizontal</div></div><div id="intro" class="overlay"><div class="panel introPanel"><div class="eyebrow">GAMEC · REMAKE</div><h1>La habitación<br><span>gigante</span></h1><p>Explora el mundo desde el tamaño de un pequeño cuy.</p><label>Nombre</label><input id="name" maxlength="12" value="Cuy aventurero"><button id="start">Entrar a la habitación</button><small>Fase 1 · Exploración y movimiento 3D</small></div></div>
 <div id="loadingScreen" class="loadingScreen hidden"><div class="loadingCard"><div class="loadingOrb">🐹</div><div class="eyebrow">GAMEC · REMAKE</div><h2>Preparando la habitación</h2><div class="loadingRing"></div><div class="loadingBar"><i id="loadingProgress"></i></div><div id="loadingText" class="loadingText">Cargando muebles y objetos 3D…</div></div></div><header id="hud" class="hud hidden"><div class="brand">GAME<span>C</span></div><div class="mission"><b>Exploración</b><span id="objective">Encuentra los 3 objetos brillantes</span></div><div id="counter" class="counter">0 / 3</div></header>
 <div id="hint" class="hint hidden">Acércate a un objeto y pulsa INTERACTUAR</div><div id="joy" class="joystick hidden"></div><div id="actions" class="actions hidden"><button id="jump" class="action">SALTAR</button><button id="run" class="action">CORRER</button><button id="use" class="action primary">INTERACTUAR</button></div><div id="help" class="help hidden">Arrastra la pantalla para girar la cámara</div>
+<script>
+(()=> {
+ const button=document.getElementById('start');
+ window.__gameModuleReady=false;
+ window.__startPending=false;
+ if(!button)return;
+ button.addEventListener('click',()=>{
+  if(!window.__gameModuleReady){
+   window.__startPending=true;
+   document.getElementById('intro').classList.add('hidden');
+   document.getElementById('loadingScreen').classList.remove('hidden');
+   const label=document.getElementById('loadingText');
+   if(label)label.textContent='Iniciando el motor 3D…';
+  }
+ });
+ const showError=()=>{
+  if(window.__gameModuleReady)return;
+  const label=document.getElementById('loadingText');
+  if(label)label.textContent='No se pudo iniciar el motor 3D. Comprueba tu conexión y recarga la página.';
+ };
+ window.addEventListener('error',showError);
+ setTimeout(()=>{if(window.__startPending&&!window.__gameModuleReady)showError()},12000);
+})();
+</script>
 <script type="module">
 import * as T from 'three';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
@@ -62,7 +86,7 @@ for(const s of [-1,1]){part(new T.SphereGeometry(.19,7,5),pink,s*.29,1.29,.47,.7
 part(new T.SphereGeometry(.075,10,8),pink,0,.86,.96);for(const s of [-1,1]){part(new T.SphereGeometry(.12,9,7),cream,s*.29,.76,.91,.9,.8,.45);part(new T.CylinderGeometry(.012,.012,.42,5),cream,s*.38,.83,1.02,1,1,1).rotation.z=s*.28}for(const s of [-1,1])for(const z of [-.32,.42])part(new T.SphereGeometry(.14,9,7),cream,s*.35,.13,z,1,.65,1.25);part(new T.SphereGeometry(.19,10,8),fur,0,.38,-.73,.8,.8,.9);part(new T.SphereGeometry(.11,9,7),fur,0,.36,-.91,1,1,1);
 let started=false,axis={x:0,y:0},yaw=0,pitch=.28,drag=null,vy=0,ground=true,heading=0,collected=0,nearest=null,last=performance.now(),joyPointer=null,walkClock=0;const keys={};
 onkeydown=e=>{keys[e.key.toLowerCase()]=true};onkeyup=e=>{keys[e.key.toLowerCase()]=false};
-$('start').onclick=()=>{if(started)return;started=true;try{const lock=screen.orientation?.lock?.('landscape');if(lock&&lock.catch)lock.catch(()=>{})}catch(e){};$('intro').classList.add('hidden');$('loadingScreen').classList.add('hidden');['hud','joy','actions','help'].forEach(id=>$(id).classList.remove('hidden'));try{initJoystick()}catch(e){console.warn('Controles táctiles no disponibles',e)}};
+$('start').onclick=()=>{if(started)return;started=true;try{const lock=screen.orientation?.lock?.('landscape');if(lock&&lock.catch)lock.catch(()=>{})}catch(e){};$('intro').classList.add('hidden');$('loadingScreen').classList.remove('hidden');['hud','joy','actions','help'].forEach(id=>$(id).classList.remove('hidden'));try{initJoystick()}catch(e){console.warn('Controles táctiles no disponibles',e)}};window.__gameModuleReady=true;if(window.__startPending){window.__startPending=false;$('start').click()}
 const joy=$('joy');let joystickManager=null;
 function initJoystick(){if(!window.nipplejs){console.warn('NippleJS no cargó; controles táctiles no disponibles');return}joystickManager=window.nipplejs.create({zone:joy,mode:'static',position:{left:'50%',top:'50%'},size:132,color:'#f2bd67',threshold:.12,multitouch:true,maxNumberOfJoysticks:1,restJoystick:true,restOpacity:.85});joystickManager.on('move',(evt,data)=>{axis={x:data.vector.x,y:-data.vector.y}});joystickManager.on('end',()=>{axis={x:0,y:0}})}
 $('game').onpointerdown=e=>{if(e.clientX<150&&e.clientY>innerHeight-180)return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};$('game').setPointerCapture(e.pointerId)};$('game').onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;yaw-=dx*.006;pitch=T.MathUtils.clamp(pitch+dy*.003,.12,.72);drag={x:e.clientX,y:e.clientY,id:e.pointerId}};$('game').onpointerup=$('game').onpointercancel=()=>drag=null;
