@@ -26,7 +26,8 @@ export class Game {
     this.player = createRodent();
     this.scene.add(this.player);
     this.player.position.set(0, 0, 9);
-    this.controls = new Controls(canvas);\n    this.controls.setGame(this);
+    this.controls = new Controls(canvas);
+    this.controls.setGame(this);
     this.scene.add(new THREE.HemisphereLight(0xffe9d6, 0x51443e, 1.35));
     const sun = new THREE.DirectionalLight(0xffdfb5, 2.6);
     sun.position.set(-12, 22, 9);
