@@ -53,7 +53,7 @@ button{font:inherit;font-weight:850;cursor:pointer;border:0}
 <div id="stick"><div id="nub"></div></div>
 <div id="actions"><button class="action" id="jump">SALTAR</button><button class="action" id="run">CORRER</button><button class="action gold" id="use">RECOGER</button></div>
 <div id="hint" class="hidden">Acércate al objeto brillante</div>
-<div id="cameraHelp">Arrastra la pantalla para girar la cámara</div>
+<div id="cameraHelp">Arrastra en cualquier dirección para mirar alrededor</div>
 </div>
 <script type="module">
 import * as THREE from 'three';
@@ -127,7 +127,7 @@ cylinder(scene,14,.5,3,.6,.6,1,mat(0x9d6452));
 for(let i=0;i<5;i++){const leaf=sphere(scene,14+Math.cos(i*1.25)*.42,1.25+Math.sin(i)*.25,3+Math.sin(i*1.25)*.42,.22,.8,.22,mat(0x587d50));leaf.rotation.z=(i-2)*.18}
 
 // Personaje diminuto: el mobiliario y los objetos deben sentirse gigantes a su escala.
-const player=new THREE.Group();scene.add(player);player.scale.setScalar(.46);
+const player=new THREE.Group();scene.add(player);player.scale.setScalar(.25);
 const body=new THREE.Group();player.add(body);
 sphere(body,0,.62,0,.65,.57,.82,fur);
 sphere(body,0,.42,.47,.48,.38,.45,cream);
@@ -148,7 +148,7 @@ function addCollectible(x,z){const g=new THREE.Group();g.position.set(x,.9,z);co
 addCollectible(-13,1);addCollectible(5,-2);addCollectible(12,9);
 
 // Estado y controles
-let started=false,axis={x:0,y:0},yaw=0,pitch=.27,drag=null,vy=0,onGround=true,nearest=null,collected=0,walkTime=0,last=performance.now();
+let started=false,axis={x:0,y:0},yaw=0,pitch=.34,drag=null,vy=0,onGround=true,nearest=null,collected=0,walkTime=0,last=performance.now();
 const keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true});window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 const menu=document.querySelector('#menu'),hud=document.querySelector('#hud'),controls=document.querySelector('#controls'),hint=document.querySelector('#hint');
 document.querySelector('#start').addEventListener('click',()=>{if(started)return;started=true;menu.classList.add('hidden');hud.classList.remove('hidden');controls.classList.remove('hidden');document.body.classList.add('playing');resize();});
@@ -163,7 +163,7 @@ stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)setStick(e)});
 function releaseStick(e){if(e.pointerId!==stickId)return;stickId=null;axis={x:0,y:0};nub.style.transform='translate(0,0)';}
 stick.addEventListener('pointerup',releaseStick);stick.addEventListener('pointercancel',releaseStick);
 canvas.addEventListener('pointerdown',e=>{if(!started)return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture(e.pointerId)});
-canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;yaw-=dx*.006;pitch=THREE.MathUtils.clamp(pitch+dy*.003,.12,.72);drag={x:e.clientX,y:e.clientY,id:e.pointerId}});
+canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;yaw-=dx*.007;pitch=THREE.MathUtils.clamp(pitch+dy*.006,-.08,1.02);drag={x:e.clientX,y:e.clientY,id:e.pointerId}});
 function stopDrag(){drag=null}canvas.addEventListener('pointerup',stopDrag);canvas.addEventListener('pointercancel',stopDrag);
 document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();if(onGround){vy=4.4;onGround=false}});
 const runButton=document.querySelector('#run');runButton.addEventListener('pointerdown',()=>runButton.classList.add('gold'));['pointerup','pointercancel','pointerleave'].forEach(ev=>runButton.addEventListener(ev,()=>runButton.classList.remove('gold')));
@@ -179,8 +179,8 @@ function update(dt,now){
  vy-=18*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;onGround=true;}
  player.position.x=THREE.MathUtils.clamp(player.position.x,-17,17);player.position.z=THREE.MathUtils.clamp(player.position.z,-12,12);
  for(const c of colliders){const dx=player.position.x-c.x,dz=player.position.z-c.z,d=Math.hypot(dx,dz),min=c.r+.5;if(d>0&&d<min){player.position.x=c.x+dx/d*min;player.position.z=c.z+dz/d*min;}}
- const follow=5.1,offset=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch)*follow,2+Math.sin(pitch)*follow,Math.cos(yaw)*Math.cos(pitch)*follow);
- camera.position.lerp(new THREE.Vector3(player.position.x+offset.x,player.position.y+offset.y,player.position.z+offset.z),Math.min(1,dt*8));camera.lookAt(player.position.x,player.position.y+.42,player.position.z);
+ const follow=7.2,offset=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch)*follow,2.0+Math.sin(pitch)*follow,Math.cos(yaw)*Math.cos(pitch)*follow);
+ camera.position.lerp(new THREE.Vector3(player.position.x+offset.x,player.position.y+offset.y,player.position.z+offset.z),Math.min(1,dt*8));camera.lookAt(player.position.x,player.position.y+.28,player.position.z);
  nearest=null;let best=1.35;for(const item of collectibles){if(item.taken)continue;const d=Math.hypot(player.position.x-item.group.position.x,player.position.z-item.group.position.z);if(d<best){best=d;nearest=item;}}
  hint.classList.toggle('hidden',!nearest);
  for(const item of collectibles){if(!item.taken){item.group.rotation.y+=dt*.8;item.group.position.y=.9+Math.sin(now*.002+item.group.position.x)*.12;}}
