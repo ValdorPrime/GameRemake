@@ -4,7 +4,20 @@ const SHADE = { top: 1.0, bottom: 0.5, nx: 0.84, px: 0.9, nz: 0.78, pz: 0.95 };
 
 class Bucket {
   constructor() { this.pos = []; this.nor = []; this.uv = []; this.col = []; this.idx = []; }
-  vert(p, n, uv, c) { this.pos.push(p[0], p[1], p[2]); this.nor.push(n[0], n[1], n[2]); this.uv.push(uv[0], uv[1]); this.col.push(c, c, c); return this.pos.length / 3 - 1; }
+  vert(p, n, uv, c) {
+    this.pos.push(p[0], p[1], p[2]); this.nor.push(n[0], n[1], n[2]); this.uv.push(uv[0], uv[1]);
+    if (typeof c === 'number') this.col.push(c, c, c); else this.col.push(c[0], c[1], c[2]);
+    return this.pos.length / 3 - 1;
+  }
+  // Quad con normal por vértice (superficies suaves). Corrige el sentido de giro según las normales.
+  quadN(a, b, c, d, na, nb, nc, nd, uvs, shade) {
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+    const g = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const sum = [na[0] + nb[0] + nc[0] + nd[0], na[1] + nb[1] + nc[1] + nd[1], na[2] + nb[2] + nc[2] + nd[2]];
+    if (g[0] * sum[0] + g[1] * sum[1] + g[2] * sum[2] < 0) { [a, b, c, d] = [a, d, c, b]; [na, nb, nc, nd] = [na, nd, nc, nb]; uvs = [uvs[0], uvs[3], uvs[2], uvs[1]]; }
+    const i = this.vert(a, na, uvs[0], shade); this.vert(b, nb, uvs[1], shade); this.vert(c, nc, uvs[2], shade); this.vert(d, nd, uvs[3], shade);
+    this.idx.push(i, i + 1, i + 2, i, i + 2, i + 3);
+  }
   quad(a, b, c, d, n, uvs, shade) {
     const i = this.vert(a, n, uvs[0], shade); this.vert(b, n, uvs[1], shade); this.vert(c, n, uvs[2], shade); this.vert(d, n, uvs[3], shade);
     this.idx.push(i, i + 1, i + 2, i, i + 2, i + 3);
@@ -127,18 +140,52 @@ export class VisualSink {
     }
   }
 
+  // Elipsoide con normales suaves. o.tint = [r,g,b] multiplica el color (personajes fusionados en una sola malla).
   sphere(cx, cy, cz, rx, ry, rz, mat, o = {}) {
-    const b = this._b(mat, o), W = o.seg || 10, H = Math.max(6, Math.floor(W * 0.7));
+    const b = this._b(mat, o), W = o.seg || 10, H = Math.max(4, Math.floor(W * 0.7));
     const tile = this.mats[mat].userData.tile || 6;
+    const t = o.tint || [1, 1, 1];
     const p = (i, j) => { const th = (i / W) * Math.PI * 2, ph = (j / H) * Math.PI; return [Math.cos(th) * Math.sin(ph), Math.cos(ph), Math.sin(th) * Math.sin(ph)]; };
+    const nn = (v) => norm([v[0] / rx, v[1] / ry, v[2] / rz]);
+    const pt = (v) => [cx + v[0] * rx, cy + v[1] * ry, cz + v[2] * rz];
+    const uv = (v) => [(v[0] * rx) / tile, (v[2] * rz) / tile];
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
       const a = p(i, j), c = p(i + 1, j), d = p(i + 1, j + 1), e = p(i, j + 1);
-      const pt = (v) => [cx + v[0] * rx, cy + v[1] * ry, cz + v[2] * rz];
-      const n = norm([a[0] + d[0], a[1] + d[1], a[2] + d[2]]);
-      const uv = (v) => [(v[0] * rx) / tile, (v[2] * rz) / tile];
-      const shade = 0.62 + 0.38 * (n[1] * 0.5 + 0.5);
-      b.quad(pt(a), pt(c), pt(d), pt(e), n, [uv(a), uv(c), uv(d), uv(e)], shade);
+      // sombreado suave por altura: arriba más claro (sólo con tinte; sin tinte se mantiene el aspecto previo)
+      const y = (a[1] + d[1]) * 0.5;
+      const k = o.tint ? 0.78 + 0.22 * y : 0.62 + 0.38 * (y * 0.5 + 0.5);
+      b.quadN(pt(a), pt(c), pt(d), pt(e), nn(a), nn(c), nn(d), nn(e), [uv(a), uv(c), uv(d), uv(e)], [k * t[0], k * t[1], k * t[2]]);
       this.stats.tris += 2;
+    }
+  }
+
+  // Tubo orientado entre dos puntos (patas de silla, bigotes, cuerdas, brazos de lámpara).
+  beam(x0, y0, z0, x1, y1, z1, r, mat, o = {}) {
+    const b = this._b(mat, o), seg = o.seg || 6;
+    const t = o.tint || [1, 1, 1];
+    const ax = [x1 - x0, y1 - y0, z1 - z0], L = Math.hypot(...ax) || 1;
+    const w = [ax[0] / L, ax[1] / L, ax[2] / L];
+    const ref = Math.abs(w[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    let u = [w[1] * ref[2] - w[2] * ref[1], w[2] * ref[0] - w[0] * ref[2], w[0] * ref[1] - w[1] * ref[0]]; u = norm(u);
+    const v = [w[1] * u[2] - w[2] * u[1], w[2] * u[0] - w[0] * u[2], w[0] * u[1] - w[1] * u[0]];
+    const ring = (cx, cy, cz, k) => { const th = (k / seg) * Math.PI * 2; const c = Math.cos(th), s = Math.sin(th); return [[cx + r * (c * u[0] + s * v[0]), cy + r * (c * u[1] + s * v[1]), cz + r * (c * u[2] + s * v[2])], [c * u[0] + s * v[0], c * u[1] + s * v[1], c * u[2] + s * v[2]]]; };
+    for (let k = 0; k < seg; k++) {
+      const [a0, n0] = ring(x0, y0, z0, k), [a1, n1] = ring(x0, y0, z0, k + 1), [b0] = ring(x1, y1, z1, k), [b1] = ring(x1, y1, z1, k + 1);
+      const sh = 0.72 + 0.26 * Math.max(0, n0[1] * 0.5 + 0.5);
+      b.quadN(a0, a1, b1, b0, n0, n1, n1, n0, [[0, 0], [1, 0], [1, 1], [0, 1]], [sh * t[0], sh * t[1], sh * t[2]]);
+      this.stats.tris += 2;
+    }
+    // tapa en los extremos
+    for (const [px, py, pz, sgn] of [[x1, y1, z1, 1], [x0, y0, z0, -1]]) {
+      for (let k = 0; k < seg; k++) {
+        const [p0] = ring(px, py, pz, k), [p1] = ring(px, py, pz, k + 1);
+        const n = [w[0] * sgn, w[1] * sgn, w[2] * sgn];
+        const c0 = [px, py, pz];
+        const e1 = [p0[0] - px, p0[1] - py, p0[2] - pz], e2 = [p1[0] - px, p1[1] - py, p1[2] - pz];
+        const g = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+        const flip = g[0] * n[0] + g[1] * n[1] + g[2] * n[2] < 0;
+        b.tri(c0, flip ? p1 : p0, flip ? p0 : p1, n, [[0, 0], [0, 0], [0, 0]], [t[0], t[1], t[2]]);
+      }
     }
   }
 

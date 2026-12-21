@@ -117,7 +117,7 @@ export function createMaterials(THREE) {
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.anisotropy = 2;
+    t.anisotropy = 4;
     return t;
   };
   const lam = (name, { color = 0xffffff, map = null, tile = 6, emissive = 0, emissiveIntensity = 1 } = {}) => {
@@ -126,7 +126,7 @@ export function createMaterials(THREE) {
   };
   const basic = (name, opts) => { const m = new THREE.MeshBasicMaterial({ vertexColors: true, ...opts }); m.userData.tile = opts.tile || 6; mats[name] = m; return m; };
 
-  lam('parquet', { map: tex(painters.parquet, 256), tile: 12 });
+  lam('parquet', { map: tex(painters.parquet, 512), tile: 9 });
   lam('ceiling', { color: 0xf3efe6 });
   lam('wallpaper', { map: tex(painters.wallpaper, 128), tile: 10 });
   lam('woodLight', { map: tex((c, s) => painters.wood(c, s, '#d8b078', 130), 128), tile: 8 });
@@ -166,6 +166,8 @@ export function createMaterials(THREE) {
   lam('ballRed', { color: 0xd2342f });
   lam('tire', { color: 0x1f2024 });
   // Cuyes
+  lam('furBase', { color: 0xffffff });
+  lam('whisk', { color: 0xf4efe6, emissive: 0x6a645a });
   for (const [n, c] of Object.entries({ furCream: 0xf0d9b0, furBrown: 0x9a6a3e, furWhite: 0xfaf3e8, furBlack: 0x3a3028, furGinger: 0xd98a3a, furGrey: 0x8e8a86, pink: 0xf0a8a8, eye: 0x15110f, nose: 0x6b3b3b, tooth: 0xfff6d8 })) lam(n, { color: c });
   return mats;
 }
