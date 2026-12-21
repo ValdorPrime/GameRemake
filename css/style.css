@@ -106,6 +106,27 @@ h1.logo small{display:block;font-size:.26em;letter-spacing:.55em;margin:10px 0 0
 .act-btn.down,.act-btn:active{transform:translateY(4px);filter:brightness(.92)}
 .act-btn.on{outline:4px solid #fff;outline-offset:2px}
 
+/* ---------- Partida: rol, tiempo, misiones, botones de habilidad y acción ---------- */
+.chip.role{color:#bff3e6;border-color:#58c2b0}.chip.role.imp{color:#ffb4a4;border-color:#e0604a}
+.chip.timer{font-variant-numeric:tabular-nums;font-size:15px}.chip.timer.low{color:#ffb4a4;border-color:#e0604a;animation:pulse 1s infinite}
+#missions{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 52px);left:12px;width:min(250px,60vw);padding:8px 11px;border-radius:14px;background:var(--glass);border:2px solid #a8764a;font-size:12px;line-height:1.4;box-shadow:0 3px 0 #1b110a}
+#missions b{display:block;font-size:11px;letter-spacing:2px;color:var(--gold);margin-bottom:3px}
+#missions .m em{font-style:normal;float:right;color:var(--gold);margin-left:8px}#missions .m.done{opacity:.55;text-decoration:line-through}
+#missions .m.open{color:#8df0b0;font-weight:800}#missions .m.small{font-size:11px;color:#cdb79b;margin-top:3px}
+#status{position:absolute;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 120px);left:50%;transform:translateX(-50%);padding:8px 15px;border-radius:18px;background:var(--glass);border:2px solid var(--gold);font-weight:800;font-size:13px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+.ctx-wrap{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(46px,env(safe-area-inset-bottom));display:flex;gap:14px;align-items:flex-end}
+.touch .ctx-wrap{right:max(130px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom))}
+.act-btn.ability,.act-btn.action{width:74px;height:74px;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;position:relative;overflow:hidden;line-height:1.05;padding:0}
+.act-btn.ability{background:radial-gradient(circle at 35% 28%,#e8e0ff,#7f6bd6 72%);border-color:#e8e0ff;box-shadow:0 5px 0 #3b2d86,0 12px 20px #0009;color:#1d1450}
+.act-btn.ability span{font-size:26px}.act-btn.ability small{font-size:9.5px;font-weight:900}
+.act-btn.ability i{position:absolute;left:0;right:0;bottom:0;height:0;background:#0009;transition:height .2s linear}
+.act-btn.ability:not(.ready):not(.active){filter:saturate(.4) brightness(.8)}.act-btn.ability.active{outline:4px solid #fff;outline-offset:2px}
+.act-btn.action{background:radial-gradient(circle at 35% 28%,#ffe0d8,#e0604a 72%);border-color:#ffe0d8;box-shadow:0 5px 0 #7a2a1c,0 12px 20px #0009;color:#3a0d05}
+.act-btn.action.idle{filter:saturate(.3) brightness(.7)}.act-btn.action.off{filter:grayscale(.7) brightness(.8)}
+.act-btn.action span{font-size:10.5px;font-weight:1000;padding:0 4px}
+.fine.big{font-size:14px;color:#e8cfa8;margin:6px 0 10px}
+.role-seg button{font-size:12px}
+
 @media (max-height:480px){
   .panel{padding:14px 18px}h2{margin-bottom:8px}.btn{min-height:44px;margin-top:6px}.logo-emblem{width:90px}h1.logo{font-size:clamp(40px,13vh,70px)}
   .act-btn.jump{width:80px;height:80px}.act-btn.run{width:62px;height:62px}

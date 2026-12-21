@@ -17,17 +17,25 @@
   <div id="joy-base"><div id="joy-knob"></div></div>
   <header id="hud">
     <div class="chip" id="hud-name">Cuy</div>
+    <div class="chip role" id="hud-role">—</div>
     <div class="chip zone" id="hud-zone">La jaula</div>
     <div class="spacer"></div>
+    <div class="chip timer" id="hud-timer">15:00</div>
     <div class="chip fps" id="hud-fps">-- FPS</div>
     <button class="round" id="btn-pause" aria-label="Pausa">❚❚</button>
   </header>
   <div id="toast"></div>
+  <div id="missions" class="hidden"></div>
+  <div id="status" class="hidden"></div>
+  <div class="ctx-wrap">
+    <button class="act-btn ability" id="btn-ability" aria-label="Habilidad"><span id="ab-icon">⚡</span><small id="ab-name">Habilidad</small><i id="ab-cd"></i></button>
+    <button class="act-btn action" id="btn-act" aria-label="Acción"><span id="act-label">ACCIÓN</span></button>
+  </div>
   <div class="act-wrap">
     <button class="act-btn run" id="btn-run" aria-label="Correr">CORRER</button>
     <button class="act-btn jump" id="btn-jump" aria-label="Saltar">SALTAR</button>
   </div>
-  <div id="kbd-help">WASD mover · Espacio saltar · Shift correr · arrastra el ratón para mirar · rueda: zoom · Esc pausa</div>
+  <div id="kbd-help">WASD mover · Espacio saltar · Shift correr · E acción (mantener para rescatar/palanca) · Q habilidad · ratón: mirar · Esc pausa</div>
 </div>
 
 <!-- 1. Bienvenida -->
@@ -52,15 +60,15 @@
       <h2>¿Cómo quieres jugar?</h2>
       <button class="btn primary mode" id="btn-solo">
         <span class="ico">🏠</span>
-        <span><b>Explorar el dormitorio</b><em>Fase 1 · movimiento, parkour y escenario</em></span>
+        <span><b>Partida de 15 cuyes</b><em>Tú + bots hasta completar la sala · misiones, impostores y habilidades</em></span>
       </button>
       <button class="btn mode locked" disabled>
         <span class="ico">🕵️</span>
-        <span><b>Partida en solitario</b><em>Bots, misiones e impostor · Fases 2 y 3</em></span>
+        <span><b>Bots que juegan solos</b><em>Fase 3 · por ahora los bots esperan quietos</em></span>
       </button>
       <button class="btn mode locked" disabled>
         <span class="ico">👥</span>
-        <span><b>Multijugador</b><em>Salas privadas de 5 · Fase 4</em></span>
+        <span><b>Multijugador</b><em>Salas privadas: los humanos entran y los bots completan hasta 15 · Fase 4</em></span>
       </button>
       <button class="btn ghost" id="btn-help">Cómo se juega</button>
       <p class="fine">Las funciones bloqueadas aún no existen: se activan cuando su fase esté construida y probada.</p>
@@ -78,9 +86,14 @@
       <input id="in-name" maxlength="14" value="Cuy aventurero" autocomplete="off">
       <div class="cuy-grid" id="cuy-grid"></div>
       <p class="fine" id="cuy-desc"></p>
+      <label>Tu rol (para probar la Fase 2)</label>
+      <div class="seg role-seg" id="role-seg"><div>
+        <button data-r="random" class="on">Aleatorio</button><button data-r="survivor">Superviviente</button><button data-r="impostor">Impostor</button>
+      </div></div>
+      <p class="fine">La partida es de 15: tú y los bots que completan la sala. Hay 5 impostores y 10 supervivientes.</p>
       <div class="row">
         <button class="btn ghost" id="btn-char-back">Atrás</button>
-        <button class="btn primary" id="btn-enter">ENTRAR A LA JAULA</button>
+        <button class="btn primary" id="btn-enter">ENTRAR A LA PARTIDA</button>
       </div>
     </div>
   </div>
@@ -110,10 +123,25 @@
         <li><b>Móvil:</b> joystick a la izquierda; arrastra el dedo por la derecha para girar la cámara; botones SALTAR y CORRER.</li>
         <li><b>PC:</b> WASD o flechas, Espacio saltar, Shift correr, arrastra con el ratón para mirar, rueda para el zoom.</li>
         <li>Mantén SALTAR para saltar más alto; un toque corto da un salto bajo.</li>
-        <li>Sal de la jaula por la rampa y explora: sube por libros, cajas y cajones. Hay rutas que casi nadie verá.</li>
-        <li>Zonas con nombre aparecen arriba. Los escondites ya están marcados en el mapa para la fase 2.</li>
+        <li><b>Partida de 15:</b> tú y los bots que completan la sala; 5 impostores y 10 supervivientes. Dura 15 minutos.</li>
+        <li><b>Supervivientes:</b> recojan las semillas, lleven la chapa al comedero de la jaula y mantengan la palanca de la estantería. Con las tres hechas la lámpara de la jaula se pone verde y hay que volver a ella. Las tapas azules dan un escudo contra una captura.</li>
+        <li><b>Impostor:</b> acércate a un superviviente y pulsa CAPTURAR (E). Un capturado tiene 60 s para ser rescatado manteniendo E a su lado 3 s; si no, queda eliminado.</li>
+        <li><b>Habilidad (Q o botón):</b> cada cuy tiene la suya, con duración y recarga. Escurridizo: sólo en escondites. Excavador: pasa por la rendija de la madriguera norte.</li>
+        <li>Estado honesto: los otros 14 cuyes aún no se mueven (bots en Fase 3).</li>
       </ul>
       <button class="btn primary" id="btn-help-close">Entendido</button>
+    </div>
+  </div>
+</section>
+
+<!-- Fin de la partida -->
+<section class="screen hidden overlay" id="screen-end">
+  <div class="scroll">
+    <div class="panel">
+      <div class="kicker" id="end-kicker">FIN DE LA PARTIDA</div>
+      <h2 id="end-title">—</h2>
+      <p class="fine big" id="end-text"></p>
+      <button class="btn primary" id="btn-end-menu">Volver al menú</button>
     </div>
   </div>
 </section>
