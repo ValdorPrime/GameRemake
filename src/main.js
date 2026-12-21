@@ -1,47 +1,63 @@
-const startButton = document.querySelector('#start');
-const menu = document.querySelector('#menu');
-const controls = document.querySelector('#controls');
-const hud = document.querySelector('#hud');
-const nameInput = document.querySelector('#playerName');
+// Punto de entrada: orquesta el flujo de pantallas. Three.js se carga bajo demanda
+// para que la bienvenida y los menús aparezcan al instante y se pueda reintentar si falla la red.
+import { UI } from './ui/UI.js';
 
-const status = document.createElement('p');
-status.id = 'startupStatus';
-status.hidden = true;
-status.style.cssText = 'margin:14px 0 0;padding:12px;border:1px solid #e98f62;border-radius:12px;background:#2a1b1b;color:#ffe2c7;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere';
-menu.querySelector('.panel').appendChild(status);
-
+const ui = new UI();
 let game = null;
-let starting = false;
+let THREE = null;
+const $ = (id) => document.getElementById(id);
 
-startButton.addEventListener('click', async () => {
-  if (starting) return;
-  starting = true;
-  startButton.disabled = true;
-  startButton.textContent = 'CARGANDO HABITACIÓN...';
-  status.hidden = true;
+ui.show('splash');
 
+$('btn-begin').addEventListener('click', () => ui.show('menu'));
+$('btn-solo').addEventListener('click', () => ui.show('char'));
+$('btn-char-back').addEventListener('click', () => ui.show('menu'));
+$('btn-help').addEventListener('click', () => ui.overlay('help', true));
+$('btn-help-close').addEventListener('click', () => ui.overlay('help', false));
+$('btn-enter').addEventListener('click', () => enterGame());
+$('btn-retry').addEventListener('click', () => enterGame());
+
+async function enterGame() {
+  ui.show('load');
+  ui.startLoading();
   try {
-    // Importación al pulsar: cualquier fallo de descarga o inicialización
-    // se captura y se muestra en pantalla, en lugar de dejar el botón inerte.
+    ui.setProgress(0.01, 'Descargando el motor 3D');
+    if (!THREE) THREE = await import('three');
     const { Game } = await import('./core/Game.js');
-    game = new Game(document.querySelector('#game'));
-    game.resize();
-    window.addEventListener('resize', () => game?.resize());
-    game.run();
-
-    const name = (nameInput.value || 'Cuy aventurero').trim().slice(0, 14);
-    game.start(name);
-    menu.hidden = true;
-    controls.hidden = false;
-    hud.hidden = false;
-  } catch (error) {
-    console.error('No se pudo iniciar GameC:', error);
-    status.textContent = 'No se pudo cargar el juego. Detalle: ' +
-      (error?.message || String(error)) +
-      '\\nRevisa tu conexión e inténtalo de nuevo.';
-    status.hidden = false;
-    startButton.disabled = false;
-    startButton.textContent = 'REINTENTAR';
-    starting = false;
+    if (game) { location.reload(); return; }
+    game = new Game(THREE, {
+      canvas: $('game'),
+      touchRoot: $('play'),
+      onZone: (z) => ui.setZone(z),
+      onFps: (f) => ui.setFps(f),
+      onPause: (on) => { ui.overlay('pause', on); if (on) ui.setQualityButtons(game.quality.level); },
+      onQuality: (q) => ui.setQualityButtons(q.level),
+    });
+    window.__game = game; // depuración y pruebas
+    await game.init((f, label) => ui.setProgress(f, label), ui.selected);
+    ui.setHud(ui.playerName());
+    ui.stopLoading();
+    ui.showPlay();
+    game.start();
+    ui.toast('Busca la salida de la jaula');
+  } catch (err) {
+    console.error(err);
+    game = null;
+    const net = /import|fetch|network|Failed|module/i.test(String(err && err.message));
+    ui.loadError(net
+      ? 'No se pudo descargar el motor 3D (Three.js). Comprueba tu conexión a Internet y reintenta.'
+      : 'Ocurrió un error al preparar el juego: ' + (err && err.message ? err.message : err));
   }
+}
+
+// Pausa
+$('btn-resume').addEventListener('click', () => game && game.pause(false));
+$('btn-respawn').addEventListener('click', () => {
+  if (!game) return;
+  const s = game.world.spawns[0];
+  game.teleport(s[0], s[1] + 0.2, s[2]);
+  game.pause(false);
 });
+$('btn-quit').addEventListener('click', () => location.reload());
+document.querySelectorAll('#quality-seg button').forEach((b) => b.addEventListener('click', () => game && game.setQuality(Number(b.dataset.q))));
+document.addEventListener('visibilitychange', () => { if (document.hidden && game && game.running && !game.paused) game.pause(true); });
