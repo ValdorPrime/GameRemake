@@ -1,13 +1,13 @@
-// Rutas secretas: el aléizar de la ventana (se llega desde la cama) y el rincón tras la cajonera.
+// Rutas secretas: el alféizar de la ventana (se llega desde la cama) y el rincón tras la cajonera.
 import { bookStack } from '../Props.js';
 
 export function buildSecrets(b) {
-  // Pila de libros sobre la cama: trampolín hacia el aléizar
+  // Pila de libros sobre la cama: trampolín hacia el alféizar
   bookStack(b, -10.8, -24, -8.4, -21.6, 6.9, 10, 91, 'torre de libros');
-  // Aléizar profundo (secreto)
-  b.solid(-6.6, 10, -25, 6.6, 11, -22, 'woodLight', { radius: 0.12, name: 'aléizar' });
+  // Alféizar profundo (secreto)
+  b.solid(-6.6, 10, -25, 6.6, 11, -22, 'woodLight', { radius: 0.12, name: 'alféizar' });
   b.solid(-5.6, 11, -24.6, -3.6, 12.6, -23.2, 'cover6', { radius: 0.2, name: 'maceta pequeña' });
-  b.zone('Aléizar (secreto)', [-6.6, 11, -25], [6.6, 14, -22], 6);
+  b.zone('Alféizar (secreto)', [-6.6, 11, -25], [6.6, 14, -22], 6);
 
   // Rincón tras la cajonera: pasadizo estrecho entre cama y escritorio por la pared norte
   b.solid(2, 0, -25, 7.4, 1.5, -20, 'cardboard', { radius: 0.1, name: 'caja del rincón' });
