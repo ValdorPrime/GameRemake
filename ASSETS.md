@@ -1,1 +1,7 @@
-# Recursos de GameRemake\n\nLa nueva base del juego genera el escenario, los muebles, los objetos y el personaje cuy mediante geometría de Three.js.\n\nNo se descargan modelos GLB ni se utiliza una biblioteca externa de joystick. Esto reduce las dependencias y evita que la entrada a la habitación quede esperando la descarga de varios modelos.\n\nLa única dependencia externa del motor es Three.js 0.160.0, cargado desde jsDelivr mediante import map. Por ello, el juego necesita conexión a Internet para iniciar el motor 3D.\n
+# Recursos de GAMEC REMAKE
+
+No hay modelos GLB, imágenes ni audio: el escenario, los muebles, los objetos, el cuy y las texturas se generan por código
+(geometría propia fusionada por material y texturas dibujadas en `canvas`). Esto evita descargas y reduce el tiempo de carga.
+
+La única dependencia externa es **Three.js 0.160.0**, cargado desde jsDelivr mediante import map (ver `index.html`).
+Hace falta conexión a Internet para iniciar el motor 3D.

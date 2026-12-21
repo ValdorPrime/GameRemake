@@ -3,52 +3,138 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#211b20">
-<title>GameC Remake — La habitación gigante</title>
-<style>
-:root{color-scheme:dark;--gold:#f3c477;--ink:#211b20}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none}
-#game{position:fixed;inset:0;width:100%;height:100%;display:block}
-#menu{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 40%,#574039aa,#17151bea 72%);overflow:auto;touch-action:pan-y}
-.panel{width:min(440px,100%);padding:clamp(22px,5vw,34px);border:1px solid #ffffff25;border-radius:26px;background:linear-gradient(145deg,#302932f2,#191820f5);box-shadow:0 24px 90px #0009;text-align:center}
-.kicker{font-size:11px;letter-spacing:4px;font-weight:900;color:var(--gold)}
-h1{font-size:clamp(42px,12vw,62px);line-height:.92;margin:14px 0}h1 span{color:var(--gold)}
-p{color:#d8cfd2;line-height:1.55;margin:12px 0 22px}
-label{display:block;text-align:left;font-size:12px;color:#c9bdc7;margin:14px 0 6px}
-input{width:100%;border:1px solid #ffffff2b;background:#111017;color:white;border-radius:13px;padding:14px;font-size:16px}
-button{font:inherit;font-weight:850;cursor:pointer;border:0}
-#start{width:100%;padding:16px;margin-top:16px;border-radius:14px;background:linear-gradient(100deg,#f4c477,#e98f62);color:#2a1b1b;font-size:15px}
-.note{font-size:11px;color:#9e929f;margin-top:12px}
-#hud{position:fixed;z-index:2;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:10px;pointer-events:none}
-.brand{font-weight:1000;letter-spacing:1px;text-shadow:0 2px 8px #000}.brand span{color:var(--gold)}
-.info{background:#17151bd9;border:1px solid #ffffff2b;border-radius:13px;padding:9px 12px;backdrop-filter:blur(10px);font-size:12px}
-#controls[hidden],#hud[hidden],#menu[hidden]{display:none}
-#stick{position:fixed;z-index:3;left:18px;bottom:calc(20px + env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:#17151b77;border:2px solid #ffffff44;touch-action:none}
-#nub{position:absolute;width:54px;height:54px;left:37px;top:37px;border-radius:50%;background:linear-gradient(145deg,#fff,#c8b9c3);box-shadow:0 5px 18px #0008;border:2px solid #ffffffa0;pointer-events:none}
-#actions{position:fixed;z-index:3;right:14px;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;align-items:flex-end}
-.action{min-width:102px;padding:14px;border-radius:14px;background:#211e27ed;color:#fff;border:1px solid #ffffff45;font-size:11px}
-.action.gold{background:var(--gold);color:#2b1c1a;border:0}
-#cameraHelp{position:fixed;z-index:2;top:70px;left:50%;transform:translateX(-50%);padding:7px 12px;background:#17151b99;border-radius:20px;font-size:10px;color:#eee;white-space:nowrap;pointer-events:none}
-@media(max-width:600px){#stick{width:120px;height:120px;left:13px;bottom:calc(14px + env(safe-area-inset-bottom))}#nub{width:50px;height:50px;left:33px;top:33px}#actions{right:11px;bottom:calc(14px + env(safe-area-inset-bottom))}.action{min-width:94px;padding:13px}}
-</style>
+<meta name="theme-color" content="#2a1f1a">
+<title>GAMEC REMAKE — La habitación gigante</title>
+<link rel="stylesheet" href="./css/style.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
 <canvas id="game"></canvas>
-<section id="menu"><div class="panel">
-<div class="kicker">GAMEC · REMAKE</div>
-<h1>La habitación<br><span>gigante</span></h1>
-<p>Explora una habitación enorme desde la perspectiva de un pequeño roedor.</p>
-<label for="playerName">Nombre del personaje</label>
-<input id="playerName" maxlength="14" value="Cuy aventurero" autocomplete="off">
-<button id="start">ENTRAR A LA HABITACIÓN</button>
-<div class="note">Primera fase · Exploración y movimiento 3D</div>
-</div></section>
-<header id="hud" hidden><div class="brand">GAME<span>C</span></div><div class="info" id="playerLabel">Explorador</div><div class="info">Exploración libre</div></header>
-<div id="controls" hidden>
-<div id="stick"><div id="nub"></div></div>
-<div id="actions"><button class="action" id="jump">SALTAR</button><button class="action gold" id="run">CORRER</button></div>
-<div id="cameraHelp">Arrastra sobre el escenario para mirar arriba, abajo y alrededor</div>
+
+<!-- Interfaz táctil y HUD del juego -->
+<div id="play" class="hidden">
+  <div id="joy-zone"></div>
+  <div id="joy-base"><div id="joy-knob"></div></div>
+  <header id="hud">
+    <div class="chip" id="hud-name">Cuy</div>
+    <div class="chip zone" id="hud-zone">La jaula</div>
+    <div class="spacer"></div>
+    <div class="chip fps" id="hud-fps">-- FPS</div>
+    <button class="round" id="btn-pause" aria-label="Pausa">❚❚</button>
+  </header>
+  <div id="toast"></div>
+  <div class="act-wrap">
+    <button class="act-btn run" id="btn-run" aria-label="Correr">CORRER</button>
+    <button class="act-btn jump" id="btn-jump" aria-label="Saltar">SALTAR</button>
+  </div>
+  <div id="kbd-help">WASD mover · Espacio saltar · Shift correr · arrastra el ratón para mirar · rueda: zoom · Esc pausa</div>
 </div>
+
+<!-- 1. Bienvenida -->
+<section class="screen" id="screen-splash">
+  <div class="stage">
+    <div class="rays"></div>
+    <div class="splash-card">
+      <div class="logo-emblem" id="emblem"></div>
+      <div class="kicker">SUPERVIVENCIA · EXPLORACIÓN · ENGAÑO</div>
+      <h1 class="logo">GAME<span>C</span><small>REMAKE</small></h1>
+      <p class="tag">Un mundo gigante. Un cuy diminuto.</p>
+      <button class="btn primary big" id="btn-begin">TOCA PARA EMPEZAR</button>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Menú principal -->
+<section class="screen hidden" id="screen-menu">
+  <div class="scroll">
+    <div class="panel">
+      <div class="kicker">MENÚ PRINCIPAL</div>
+      <h2>¿Cómo quieres jugar?</h2>
+      <button class="btn primary mode" id="btn-solo">
+        <span class="ico">🏠</span>
+        <span><b>Explorar el dormitorio</b><em>Fase 1 · movimiento, parkour y escenario</em></span>
+      </button>
+      <button class="btn mode locked" disabled>
+        <span class="ico">🕵️</span>
+        <span><b>Partida en solitario</b><em>Bots, misiones e impostor · Fases 2 y 3</em></span>
+      </button>
+      <button class="btn mode locked" disabled>
+        <span class="ico">👥</span>
+        <span><b>Multijugador</b><em>Salas privadas de 5 · Fase 4</em></span>
+      </button>
+      <button class="btn ghost" id="btn-help">Cómo se juega</button>
+      <p class="fine">Las funciones bloqueadas aún no existen: se activan cuando su fase esté construida y probada.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Personaje -->
+<section class="screen hidden" id="screen-char">
+  <div class="scroll">
+    <div class="panel wide">
+      <div class="kicker">TU CUY</div>
+      <h2>Elige personaje y nombre</h2>
+      <label for="in-name">Nombre</label>
+      <input id="in-name" maxlength="14" value="Cuy aventurero" autocomplete="off">
+      <div class="cuy-grid" id="cuy-grid"></div>
+      <p class="fine" id="cuy-desc"></p>
+      <div class="row">
+        <button class="btn ghost" id="btn-char-back">Atrás</button>
+        <button class="btn primary" id="btn-enter">ENTRAR A LA JAULA</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Carga -->
+<section class="screen hidden" id="screen-load">
+  <div class="load-wrap">
+    <div class="wheel"></div>
+    <h2 id="load-label">Cargando…</h2>
+    <div class="bar"><i id="load-bar"></i></div>
+    <div class="pct" id="load-pct">0%</div>
+    <p class="tip" id="load-tip"></p>
+    <div class="err hidden" id="load-err">
+      <p id="load-err-msg"></p>
+      <button class="btn primary" id="btn-retry">Reintentar</button>
+    </div>
+  </div>
+</section>
+
+<!-- Ayuda -->
+<section class="screen hidden overlay" id="screen-help">
+  <div class="scroll">
+    <div class="panel">
+      <h2>Cómo se juega</h2>
+      <ul class="how">
+        <li><b>Móvil:</b> joystick a la izquierda; arrastra el dedo por la derecha para girar la cámara; botones SALTAR y CORRER.</li>
+        <li><b>PC:</b> WASD o flechas, Espacio saltar, Shift correr, arrastra con el ratón para mirar, rueda para el zoom.</li>
+        <li>Mantén SALTAR para saltar más alto; un toque corto da un salto bajo.</li>
+        <li>Sal de la jaula por la rampa y explora: sube por libros, cajas y cajones. Hay rutas que casi nadie verá.</li>
+        <li>Zonas con nombre aparecen arriba. Los escondites ya están marcados en el mapa para la fase 2.</li>
+      </ul>
+      <button class="btn primary" id="btn-help-close">Entendido</button>
+    </div>
+  </div>
+</section>
+
+<!-- Pausa -->
+<section class="screen hidden overlay" id="screen-pause">
+  <div class="scroll">
+    <div class="panel">
+      <div class="kicker">PAUSA</div>
+      <h2>Tomando aire</h2>
+      <button class="btn primary" id="btn-resume">Reanudar</button>
+      <div class="seg" id="quality-seg">
+        <span>Calidad gráfica</span>
+        <div><button data-q="0">Alta</button><button data-q="1">Media</button><button data-q="2">Baja</button></div>
+      </div>
+      <button class="btn" id="btn-respawn">Volver a la jaula</button>
+      <button class="btn ghost" id="btn-quit">Salir al menú</button>
+    </div>
+  </div>
+</section>
+
 <script type="module" src="./src/main.js"></script>
-</body></html>
+</body>
+</html>
