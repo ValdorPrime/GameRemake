@@ -1,5 +1,6 @@
 // Interfaz: pantallas, selección de personaje, carga con progreso real, HUD y pausa.
 import { CUY_TYPES } from '../characters/Cuy.js';
+import { ABILITIES } from '../systems/Abilities.js';
 
 const $ = (id) => document.getElementById(id);
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
@@ -35,12 +36,17 @@ export function cuySVG(t, size = 'card') {
 
 export class UI {
   constructor() {
-    this.screens = ['splash', 'menu', 'char', 'load', 'help', 'pause'];
+    this.screens = ['splash', 'menu', 'char', 'load', 'help', 'pause', 'end'];
+    this.role = 'random';
     this.selected = 0;
     this.tipTimer = null;
     this._toastT = null;
     $('emblem').innerHTML = cuySVG(CUY_TYPES[0]);
     this._buildGrid();
+    document.querySelectorAll('#role-seg button').forEach((b) => b.addEventListener('click', () => {
+      this.role = b.dataset.r;
+      document.querySelectorAll('#role-seg button').forEach((x) => x.classList.toggle('on', x === b));
+    }));
   }
 
   show(...names) {
@@ -65,7 +71,8 @@ export class UI {
   select(i) {
     this.selected = i;
     [...$('cuy-grid').children].forEach((c, k) => c.classList.toggle('sel', k === i));
-    $('cuy-desc').textContent = `${CUY_TYPES[i].name}: ${CUY_TYPES[i].desc}. En esta fase solo cambia su aspecto.`;
+    const a = ABILITIES[CUY_TYPES[i].id];
+    $('cuy-desc').textContent = `${CUY_TYPES[i].name} · ${a.name}: ${a.hint} (recarga ${a.cooldown} s)`;
   }
   playerName() { return ($('in-name').value || 'Cuy').trim().slice(0, 14) || 'Cuy'; }
 
@@ -85,6 +92,53 @@ export class UI {
   }
   stopLoading() { clearInterval(this.tipTimer); }
   loadError(msg) { $('load-err-msg').textContent = msg; $('load-err').classList.remove('hidden'); clearInterval(this.tipTimer); }
+
+  // ---- HUD de la partida ----
+  updateHud(h) {
+    const mm = Math.floor(h.timeLeft / 60), ss = String(Math.floor(h.timeLeft % 60)).padStart(2, '0');
+    $('hud-timer').textContent = `${mm}:${ss}`;
+    $('hud-timer').classList.toggle('low', h.timeLeft < 60);
+    const role = $('hud-role');
+    role.textContent = h.role === 'impostor' ? '🔪 IMPOSTOR' : '🐹 SUPERVIVIENTE';
+    role.classList.toggle('imp', h.role === 'impostor');
+    // Misiones (supervivientes) o recuento (impostores)
+    const box = $('missions');
+    box.classList.remove('hidden');
+    if (h.missions) {
+      const extra = h.exitOpen ? '<div class="m open">✅ Salida abierta: ¡vuelve a la jaula!</div>' : '';
+      box.innerHTML = '<b>Misiones</b>' + h.missions.map((m) => `<div class="m${m.done ? ' done' : ''}">${m.done ? '✔' : '•'} ${m.label} <em>${m.text}</em></div>`).join('') + extra +
+        `<div class="m small">Libres ${h.survivors.free} · capturados ${h.survivors.captured} · a salvo ${h.survivors.home}</div>`;
+    } else {
+      box.innerHTML = `<b>Objetivo</b><div class="m">Captura a todos los supervivientes antes de que se acabe el tiempo.</div><div class="m small">Libres ${h.survivors.free} · capturados ${h.survivors.captured} · a salvo ${h.survivors.home} · eliminados ${h.survivors.out}</div>`;
+    }
+    // Estado
+    const st = $('status'); let text = '';
+    if (h.state === 'captured') text = `Capturado: ${Math.ceil(h.captureLeft)} s para ser rescatado`;
+    else if (h.state === 'spectator') text = 'Eres espectador';
+    else if (h.state === 'home') text = 'A salvo en la jaula: esperando al resto';
+    else if (h.shield > 0) text = `🛡 Tapa activa ${Math.ceil(h.shield)} s`;
+    else if (h.immune > 0) text = `Inmune ${Math.ceil(h.immune)} s`;
+    else if (h.carrying) text = 'Llevas la chapa → comedero de la jaula';
+    st.textContent = text; st.classList.toggle('hidden', !text);
+    // Habilidad
+    const ab = h.ability, bt = $('btn-ability');
+    $('ab-icon').textContent = ab.icon; $('ab-name').textContent = ab.name;
+    bt.classList.toggle('ready', ab.ready); bt.classList.toggle('active', ab.active);
+    $('ab-cd').style.height = (ab.active ? 0 : Math.round(ab.cdFrac * 100)) + '%';
+    bt.title = ab.hint;
+    // Acción contextual
+    const act = $('btn-act');
+    act.classList.toggle('idle', !h.action); act.classList.toggle('off', !!(h.action && h.action.disabled));
+    $('act-label').textContent = h.action ? h.action.label : (h.role === 'impostor' ? 'CAPTURAR' : 'ACCIÓN');
+  }
+  showEnd({ winner, reason, myRole, mine }) {
+    const won = (winner === 'survivors') === (myRole === 'survivor');
+    $('end-kicker').textContent = won ? '¡VICTORIA!' : 'DERROTA';
+    $('end-title').textContent = winner === 'survivors' ? 'Ganaron los supervivientes' : 'Ganaron los impostores';
+    const why = { 'all-home': 'Todos los supervivientes que quedaban volvieron a salvo a la jaula.', 'all-eliminated': 'No quedó ningún superviviente en juego.', time: 'Se acabaron los 15 minutos.' }[reason] || '';
+    $('end-text').textContent = why + (mine === 'spectator' ? ' Fuiste eliminado.' : '');
+    this.overlay('end', true);
+  }
 
   // ---- HUD ----
   setHud(name) { $('hud-name').textContent = name; }

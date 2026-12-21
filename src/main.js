@@ -32,14 +32,17 @@ async function enterGame() {
       onFps: (f) => ui.setFps(f),
       onPause: (on) => { ui.overlay('pause', on); if (on) ui.setQualityButtons(game.quality.level); },
       onQuality: (q) => ui.setQualityButtons(q.level),
+      onHud: (h) => ui.updateHud(h),
+      onToast: (t) => t && ui.toast(t),
+      onEnd: (r) => ui.showEnd(r),
     });
     window.__game = game; // depuración y pruebas
-    await game.init((f, label) => ui.setProgress(f, label), ui.selected);
+    await game.init((f, label) => ui.setProgress(f, label), { name: ui.playerName(), typeIndex: ui.selected, forceRole: ui.role });
     ui.setHud(ui.playerName());
     ui.stopLoading();
     ui.showPlay();
     game.start();
-    ui.toast('Busca la salida de la jaula');
+    ui.toast(game.myRole === 'impostor' ? 'Eres IMPOSTOR: captura a los supervivientes' : 'Eres SUPERVIVIENTE: completa las misiones');
   } catch (err) {
     console.error(err);
     game = null;
@@ -58,6 +61,7 @@ $('btn-respawn').addEventListener('click', () => {
   game.teleport(s[0], s[1] + 0.2, s[2]);
   game.pause(false);
 });
+$('btn-end-menu').addEventListener('click', () => location.reload());
 $('btn-quit').addEventListener('click', () => location.reload());
 document.querySelectorAll('#quality-seg button').forEach((b) => b.addEventListener('click', () => game && game.setQuality(Number(b.dataset.q))));
 document.addEventListener('visibilitychange', () => { if (document.hidden && game && game.running && !game.paused) game.pause(true); });

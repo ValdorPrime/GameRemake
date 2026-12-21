@@ -5,16 +5,16 @@ export class ThirdPersonCamera {
   constructor(THREE, camera, physics) {
     this.T = THREE; this.camera = camera; this.physics = physics;
     this.yaw = Math.PI; // mira hacia +z → dirección inicial: hacia la puerta
-    this.pitch = 0.32;
-    this.distance = 5.5; this.targetDistance = 5.5;
-    this.minDist = 2.2; this.maxDist = 11;
+    this.pitch = 0.45;
+    this.distance = 7.5; this.targetDistance = 7.5;
+    this.minDist = 3; this.maxDist = 14;
     this.focus = new THREE.Vector3();
     this.smooth = new THREE.Vector3();
     this.init = false;
     this.sensitivity = 0.0052;
   }
 
-  snap(x, y, z) { this.focus.set(x, y + 0.7, z); this.smooth.copy(this.focus); this.init = true; this.update(0, x, y, z); }
+  snap(x, y, z) { this.focus.set(x, y + 1.0, z); this.smooth.copy(this.focus); this.init = true; this.update(0, x, y, z); }
 
   // Dirección horizontal de avance (hacia donde mira la cámara)
   forward() { return [-Math.sin(this.yaw), -Math.cos(this.yaw)]; }
@@ -25,7 +25,7 @@ export class ThirdPersonCamera {
     if (zoom) this.targetDistance = clamp(this.targetDistance + zoom * 0.8, this.minDist, this.maxDist);
 
     const k = dt <= 0 ? 1 : 1 - Math.pow(0.0005, dt); // suavizado independiente de los FPS
-    this.focus.set(px, py + 0.7, pz);
+    this.focus.set(px, py + 1.0, pz);
     if (!this.init) { this.smooth.copy(this.focus); this.init = true; }
     this.smooth.x += (this.focus.x - this.smooth.x) * k;
     this.smooth.y += (this.focus.y - this.smooth.y) * Math.min(1, k * 0.85);

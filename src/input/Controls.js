@@ -12,6 +12,7 @@ export class Controls {
     this.jumpHeld = false;
     this.runHeld = false;
     this.pausePressed = false;
+    this.interactPressed = false; this.interactHeld = false; this.abilityPressed = false;
     this.enabled = false;
     this.keys = new Set();
     this.touchMode = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -34,7 +35,7 @@ export class Controls {
   }
 
   reset() {
-    this.keys.clear(); this.move.x = this.move.y = 0; this.jumpHeld = false; this.runHeld = false;
+    this.interactHeld = false; this.keys.clear(); this.move.x = this.move.y = 0; this.jumpHeld = false; this.runHeld = false;
     this._runToggle = false; this._joy = null; this._look = null;
     this._updateJoyVisual(0, 0, false);
     const run = this.root.querySelector('#btn-run'); if (run) run.classList.remove('on');
@@ -49,11 +50,15 @@ export class Controls {
       if (!this.enabled) return;
       if (e.code === 'Escape' || e.code === 'KeyP') { this.pausePressed = true; e.preventDefault(); return; }
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+      if (e.code === 'KeyE' && !this.keys.has('KeyE')) this.interactPressed = true;
+      if (e.code === 'KeyE') this.interactHeld = true;
+      if ((e.code === 'KeyQ' || e.code === 'KeyF') && !this.keys.has(e.code)) this.abilityPressed = true;
       if (e.code === 'Space') { if (!this.keys.has('Space')) this.jumpPressed = true; this.jumpHeld = true; }
       this.keys.add(e.code);
     });
     window.addEventListener('keyup', (e) => {
       if (e.code === 'Space') this.jumpHeld = false;
+      if (e.code === 'KeyE') this.interactHeld = false;
       this.keys.delete(e.code);
     });
     window.addEventListener('blur', () => this.reset());
@@ -131,6 +136,9 @@ export class Controls {
     };
     press(jump, () => { this.jumpPressed = true; this.jumpHeld = true; jump.classList.add('down'); }, () => { this.jumpHeld = false; jump.classList.remove('down'); });
     press(run, () => { this._runToggle = !this._runToggle; run.classList.toggle('on', this._runToggle); });
+    const act = $('#btn-act'), abi = $('#btn-ability');
+    press(act, () => { this.interactPressed = true; this.interactHeld = true; act.classList.add('down'); }, () => { this.interactHeld = false; act.classList.remove('down'); });
+    press(abi, () => { this.abilityPressed = true; abi.classList.add('down'); }, () => abi.classList.remove('down'));
     pause.addEventListener('click', (e) => { e.stopPropagation(); if (this.enabled) this.pausePressed = true; });
   }
 
@@ -155,8 +163,10 @@ export class Controls {
       jump: this.jumpPressed, jumpHeld: this.jumpHeld,
       run: this._runToggle || k.has('ShiftLeft') || k.has('ShiftRight'),
       pause: this.pausePressed,
+      interact: this.interactPressed, interactHeld: this.interactHeld, ability: this.abilityPressed,
     };
     this.look.dx = this.look.dy = 0; this.zoom = 0; this.jumpPressed = false; this.pausePressed = false;
+    this.interactPressed = false; this.abilityPressed = false;
     return out;
   }
 }
