@@ -49,7 +49,8 @@ export function buildDesk(b) {
   for (const a of [0, 1, 2, 3, 4]) {
     const ang = (a / 5) * Math.PI * 2 + 0.3;
     const ex = 13.5 + Math.cos(ang) * 3.2, ez = -3.5 + Math.sin(ang) * 3.2; // punta de la pata
-    b.deco(Math.min(13.5, ex) - 0.2, 0.3, Math.min(-3.5, ez) - 0.2, Math.max(13.5, ex) + 0.2, 0.8, Math.max(-3.5, ez) + 0.2, 'metal');
+    b.beam(13.5, 0.7, -3.5, ex, 0.45, ez, 0.22, 'metal');
+    b.cyl(ex, 0, ez, 0.32, 0.38, 'tire', { seg: 8, cast: false }); // rueda
   }
   // Libros de pie en la balda mural sobre el escritorio
   b.solid(x0, 20, z0, x1, 20.6, z0 + 5, 'woodLight', { radius: 0.1, name: 'balda del escritorio' });

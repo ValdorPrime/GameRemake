@@ -45,10 +45,26 @@ export function buildCage(b) {
   // Puerta abierta (visual)
   b.deco(x0 - 2.4, trayTop, door.z0 - 0.1, x0, trayTop + 5.5, door.z0 + 0.2, 'cageMetal', { radius: 0.05 });
 
-  // Puntos de aparición (cinco cuyes dentro de la jaula)
-  const r = rng(5);
-  const pts = [[13, 9], [17, 12], [13, 17], [17, 19], [11, 14]];
-  for (const [x, z] of pts) b.spawn(x + (r() - 0.5) * 0.4, trayTop, z + (r() - 0.5) * 0.4);
-
   b.zone('La jaula', [x0, 0, z0], [x1, barTop, z1], 10);
+}
+
+// Elige `count` puntos de aparición dentro de la jaula: sin solaparse con muebles y lo más separados posible.
+export function chooseSpawns(physics, count = 15, body = { radius: 0.46, height: 1.0 }) {
+  const { x0, x1, z0, z1, trayTop } = CAGE;
+  const cand = [];
+  for (let x = x0 + 1.2; x <= x1 - 1.2; x += 0.7) for (let z = z0 + 1.2; z <= z1 - 1.2; z += 0.7) {
+    if (!physics.overlapBody(body, x, trayTop + 0.02, z)) cand.push([x, trayTop, z]);
+  }
+  if (cand.length < count) throw new Error('La jaula no tiene sitio para ' + count + ' cuyes');
+  // Muestreo del punto más lejano: reparte a los cuyes por toda la jaula
+  const chosen = [cand.reduce((a, c) => (c[0] + c[2] > a[0] + a[2] ? a : c))];
+  while (chosen.length < count) {
+    let best = null, bd = -1;
+    for (const c of cand) {
+      let d = Infinity; for (const q of chosen) d = Math.min(d, Math.hypot(c[0] - q[0], c[2] - q[2]));
+      if (d > bd) { bd = d; best = c; }
+    }
+    chosen.push(best);
+  }
+  return chosen;
 }

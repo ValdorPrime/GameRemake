@@ -9,7 +9,7 @@ const P = world.physics;
 for (const m of world.movers) m.update(0);
 
 const DT = 1 / 60;
-const key = (x, y, z) => `${Math.round(x * 1.5)}|${Math.round(y * 4)}|${Math.round(z * 1.5)}`;
+const key = (x, y, z) => `${Math.round(x * 3)}|${Math.round(y * 6)}|${Math.round(z * 3)}`;
 const dirs = [];
 for (let i = 0; i < 8; i++) dirs.push([Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)]);
 
@@ -47,7 +47,7 @@ const seen = new Map();
 const queue = [{ x: s.x, y: s.y, z: s.z }];
 seen.set(key(s.x, s.y, s.z), queue[0]);
 let steps = 0;
-while (queue.length && steps < 60000) {
+while (queue.length && steps < 250000) {
   const n = queue.shift(); steps++;
   for (const d of dirs) {
     for (const a of actions) {
@@ -73,10 +73,26 @@ const targets = [
   ['Interior del armario', -20, 0, 13], ['Balda baja del armario', -20, 6.1, 17], ['Balda media del armario', -20, 12.6, 10], ['Bajo el escritorio', 18, 0, -17],
   ['Exterior de la jaula', 4, 0, 13], ['Dentro de la jaula', 15, 1.2, 14], ['Puerta (zona sur)', 0, 0, 22],
 ];
+const ms = world.missionSpots;
+ms.seeds.forEach((p, i) => targets.push([`Misión: semilla ${i + 1}`, p[0], p[1], p[2]]));
+targets.push(['Misión: chapa (origen)', ...ms.cap.from], ['Misión: comedero', ...ms.cap.deliver], ['Misión: palanca', ...ms.lever]);
+ms.tapas.forEach((p, i) => targets.push([`Objeto: tapa ${i + 1}`, p[0], p[1], p[2]]));
 let bad = 0;
 for (const [n, x, y, z] of targets) {
-  const ok = near(x, y, z);
+  const ok = n === 'Misión: comedero' ? near(x, y, z, ms.cap.deliverRadius, ms.cap.deliverRadius) : near(x, y, z);
   console.log(`  ${ok ? 'ok   ' : 'NO ALCANZABLE'} ${n}`);
   if (!ok) bad++;
 }
 if (bad) { console.error(`\n${bad} zonas inaccesibles`); process.exitCode = 1; } else console.log('\nTodas las zonas clave son alcanzables');
+
+// Madriguera del excavador: sólo se cruza la rendija con el cuerpo encogido (radio .22 / alto .55)
+function crossSlit(squeezed) {
+  const b = new CharacterBody(0, 0, -14.8);
+  settle(b);
+  if (squeezed) b.resize(P, 0.22, 0.55);
+  for (let i = 0; i < 400; i++) stepBody(P, b, { wishX: 0, wishZ: -1, run: false, jump: false, jumpHeld: false }, DT);
+  return b.z;
+}
+const zN = crossSlit(false), zS = crossSlit(true);
+console.log(`Madriguera: normal z=${zN.toFixed(1)} (debe quedar fuera, > -15.6), encogido z=${zS.toFixed(1)} (debe pasar, < -17)`);
+if (zN < -15.4 || zS > -17) { console.error('La madriguera no funciona como se espera'); process.exitCode = 1; }

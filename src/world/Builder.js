@@ -55,6 +55,10 @@ export class Builder {
     if (this.sink) this.sink.cyl(cx, y0, cz, r, h, mat, this._o(o));
   }
 
+  beam(x0, y0, z0, x1, y1, z1, r, mat, o = {}) {
+    if (this.sink) this.sink.beam(x0, y0, z0, x1, y1, z1, r, mat, this._o(o));
+  }
+
   sphere(cx, cy, cz, rx, ry, rz, mat, o = {}) {
     if (this.sink) this.sink.sphere(cx, cy, cz, rx, ry, rz, mat, this._o(o));
   }
