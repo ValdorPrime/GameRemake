@@ -17,8 +17,8 @@ export const PHYS = {
   airStep: 0.7, // margen de "agarre" de borde en el aire
   coyote: 0.1,
   jumpBuffer: 0.12,
-  radius: 0.34,
-  height: 0.7,
+  radius: 0.46,
+  height: 1.0,
   subStep: 1 / 60,
 };
 
@@ -197,6 +197,21 @@ export class CharacterBody {
     this.cut = false;
     this.landImpact = 0; // velocidad de caída al aterrizar en este frame (0 si no aterrizó)
     this.justJumped = false;
+    // Modificadores (habilidades, objetos, misiones)
+    this.speedMul = 1;   // multiplica caminar/correr
+    this.jumpMul = 1;    // multiplica la velocidad inicial del salto
+    this.carryMul = 1;   // lastre al transportar objetos (misiones)
+    this.locked = false; // capturado u oculto: ignora la entrada
+    this.baseRadius = PHYS.radius; this.baseHeight = PHYS.height;
+  }
+  // Cambia el tamaño del cuerpo (excavador). Devuelve false si no cabe en el espacio actual.
+  resize(world, radius, height) {
+    const r0 = this.radius, h0 = this.height;
+    this.radius = radius; this.height = height;
+    if (world && (radius > r0 || height > h0) && world.overlapBody(this, this.x, this.y, this.z)) {
+      this.radius = r0; this.height = h0; return false;
+    }
+    return true;
   }
   teleport(x, y, z) {
     this.x = x; this.y = y; this.z = z;
@@ -279,7 +294,7 @@ function subStep(world, b, inp, h) {
   const wasGround = b.onGround;
   b.coyote = wasGround ? PHYS.coyote : Math.max(0, b.coyote - h);
 
-  const sp = inp.run ? PHYS.run : PHYS.walk;
+  const sp = (inp.run ? PHYS.run : PHYS.walk) * b.speedMul * b.carryMul;
   const tx = inp.wishX * sp, tz = inp.wishZ * sp;
   const acc = (wasGround ? PHYS.accelGround : PHYS.accelAir) * h;
   let dvx = tx - b.vx, dvz = tz - b.vz;
@@ -288,7 +303,7 @@ function subStep(world, b, inp, h) {
   b.vx += dvx; b.vz += dvz;
 
   if (b.jumpBuf > 0 && b.coyote > 0) {
-    b.vy = PHYS.jumpVelocity;
+    b.vy = PHYS.jumpVelocity * b.jumpMul;
     b.jumpBuf = 0; b.coyote = 0;
     b.onGround = false; b.ground = null;
     b.cut = false; b.justJumped = true;
@@ -309,6 +324,7 @@ function subStep(world, b, inp, h) {
 
 // inp: { wishX, wishZ (dirección en mundo, módulo 0..1), run, jump (pulsación), jumpHeld }
 export function stepBody(world, b, inp, dt) {
+  if (b.locked) inp = { wishX: 0, wishZ: 0, run: false, jump: false, jumpHeld: false };
   let left = Math.min(dt, 0.1);
   b.landImpact = 0;
   b.justJumped = false;
