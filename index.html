@@ -12,6 +12,7 @@
 <canvas id="game"></canvas>
 
 <!-- Interfaz táctil y HUD del juego -->
+<div id="rotate-hint"><div>📱↻<br>Gira el teléfono<br><small>Se juega en horizontal</small></div></div>
 <div id="play" class="hidden">
   <div id="joy-zone"></div>
   <div id="joy-base"><div id="joy-knob"></div></div>
@@ -22,12 +23,16 @@
     <div class="spacer"></div>
     <div class="chip timer" id="hud-timer">15:00</div>
     <div class="chip fps" id="hud-fps">-- FPS</div>
+    <button class="round" id="btn-full" aria-label="Pantalla completa">⛶</button>
     <button class="round" id="btn-pause" aria-label="Pausa">❚❚</button>
   </header>
+  <div class="hp-chip hidden" id="hp-chip"><i id="hp-fill"></i><b id="hp-text">50/50</b></div>
+  <div id="dmg-flash"></div>
   <div id="toast"></div>
   <div id="missions" class="hidden"></div>
   <div id="status" class="hidden"></div>
   <div class="ctx-wrap">
+    <button class="act-btn weapon hidden" id="btn-weapon" aria-label="Sacar o guardar el arma"><span id="wp-icon">🔫</span><small id="wp-name">Sacar arma</small></button>
     <button class="act-btn ability" id="btn-ability" aria-label="Habilidad"><span id="ab-icon">⚡</span><small id="ab-name">Habilidad</small><i id="ab-cd"></i></button>
     <button class="act-btn action" id="btn-act" aria-label="Acción"><span id="act-label">ACCIÓN</span></button>
   </div>
@@ -35,7 +40,7 @@
     <button class="act-btn run" id="btn-run" aria-label="Correr">CORRER</button>
     <button class="act-btn jump" id="btn-jump" aria-label="Saltar">SALTAR</button>
   </div>
-  <div id="kbd-help">WASD mover · Espacio saltar · Shift correr · E acción (mantener para rescatar/palanca) · Q habilidad · ratón: mirar · Esc pausa</div>
+  <div id="kbd-help">WASD mover · Espacio saltar · Shift correr · E acción (mantener para rescatar/palanca) · Q habilidad · R arma (impostor) · ratón: mirar · Esc pausa</div>
 </div>
 
 <!-- 1. Bienvenida -->
@@ -48,6 +53,7 @@
       <h1 class="logo">GAME<span>C</span><small>REMAKE</small></h1>
       <p class="tag">Un mundo gigante. Un cuy diminuto.</p>
       <button class="btn primary big" id="btn-begin">TOCA PARA EMPEZAR</button>
+      <button class="btn" id="btn-full-menu">⛶ Pantalla completa (horizontal)</button>
     </div>
   </div>
 </section>
@@ -86,6 +92,10 @@
       <input id="in-name" maxlength="14" value="Cuy aventurero" autocomplete="off">
       <div class="cuy-grid" id="cuy-grid"></div>
       <p class="fine" id="cuy-desc"></p>
+      <label>Estilo (sólo cosmético)</label>
+      <div class="seg role-seg" id="style-seg"><div>
+        <button data-s="classic" class="on">Clásico</button><button data-s="explorer">Explorador</button><button data-s="firefighter">Bombero</button><button data-s="builder">Constructor</button><button data-s="king">Rey</button><button data-s="ninja">Ninja</button>
+      </div></div>
       <label>Tu rol (para probar la Fase 2)</label>
       <div class="seg role-seg" id="role-seg"><div>
         <button data-r="random" class="on">Aleatorio</button><button data-r="survivor">Superviviente</button><button data-r="impostor">Impostor</button>
@@ -125,7 +135,7 @@
         <li>Mantén SALTAR para saltar más alto; un toque corto da un salto bajo.</li>
         <li><b>Partida de 15:</b> tú y los bots que completan la sala; 5 impostores y 10 supervivientes. Dura 15 minutos.</li>
         <li><b>Supervivientes:</b> recojan las semillas, lleven la chapa al comedero de la jaula y mantengan la palanca de la estantería. Con las tres hechas la lámpara de la jaula se pone verde y hay que volver a ella. Las tapas azules dan un escudo contra una captura.</li>
-        <li><b>Impostor:</b> acércate a un superviviente y pulsa CAPTURAR (E). Un capturado tiene 60 s para ser rescatado manteniendo E a su lado 3 s; si no, queda eliminado.</li>
+        <li><b>Impostor:</b> saca el arma (R o botón: cambias a traje negro y gafas) y dispara con E. Los supervivientes tienen 50 de vida y cada disparo quita 10; a 0 quedan capturados. Un capturado tiene 60 s para ser rescatado manteniendo E a su lado 3 s; si no, queda eliminado.</li>
         <li><b>Habilidad (Q o botón):</b> cada cuy tiene la suya, con duración y recarga. Escurridizo: sólo en escondites. Excavador: pasa por la rendija de la madriguera norte.</li>
         <li>Estado honesto: los otros 14 cuyes aún no se mueven (bots en Fase 3).</li>
       </ul>

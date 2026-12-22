@@ -93,9 +93,10 @@ h1.logo small{display:block;font-size:.26em;letter-spacing:.55em;margin:10px 0 0
 
 /* joystick flotante y botones táctiles (solo con .touch) */
 #joy-zone{display:none}
-#joy-base{display:none;position:fixed;left:90px;bottom:90px;width:124px;height:124px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#ffffff14,#00000055);border:3px solid #ffffff55;pointer-events:none;opacity:.55;transition:opacity .15s}
+#joy-base{display:none;position:fixed;left:max(120px,calc(env(safe-area-inset-left) + 100px));bottom:max(96px,calc(env(safe-area-inset-bottom) + 80px));top:auto;width:124px;height:124px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#ffffff14,#00000055);border:3px solid #ffffff55;pointer-events:none;opacity:.55;transition:opacity .15s}
 .touch #joy-base{display:block;top:auto}
 #joy-base.active{opacity:.95}
+.touch #joy-base{opacity:.7}
 #joy-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#fff,#d8b98f);box-shadow:0 5px 12px #000a;border:2px solid #fff9}
 .act-wrap{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:none;flex-direction:column;align-items:flex-end;gap:12px}
 .touch .act-wrap{display:flex}
@@ -109,7 +110,7 @@ h1.logo small{display:block;font-size:.26em;letter-spacing:.55em;margin:10px 0 0
 /* ---------- Partida: rol, tiempo, misiones, botones de habilidad y acción ---------- */
 .chip.role{color:#bff3e6;border-color:#58c2b0}.chip.role.imp{color:#ffb4a4;border-color:#e0604a}
 .chip.timer{font-variant-numeric:tabular-nums;font-size:15px}.chip.timer.low{color:#ffb4a4;border-color:#e0604a;animation:pulse 1s infinite}
-#missions{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 52px);left:12px;width:min(250px,60vw);padding:8px 11px;border-radius:14px;background:var(--glass);border:2px solid #a8764a;font-size:12px;line-height:1.4;box-shadow:0 3px 0 #1b110a}
+#missions{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 58px);right:max(12px,env(safe-area-inset-right));width:min(230px,34vw);font-size:11px;padding:8px 11px;border-radius:14px;background:var(--glass);border:2px solid #a8764a;font-size:12px;line-height:1.4;box-shadow:0 3px 0 #1b110a}
 #missions b{display:block;font-size:11px;letter-spacing:2px;color:var(--gold);margin-bottom:3px}
 #missions .m em{font-style:normal;float:right;color:var(--gold);margin-left:8px}#missions .m.done{opacity:.55;text-decoration:line-through}
 #missions .m.open{color:#8df0b0;font-weight:800}#missions .m.small{font-size:11px;color:#cdb79b;margin-top:3px}
@@ -132,3 +133,20 @@ h1.logo small{display:block;font-size:.26em;letter-spacing:.55em;margin:10px 0 0
   .act-btn.jump{width:80px;height:80px}.act-btn.run{width:62px;height:62px}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+
+/* Pantalla completa, aviso de giro y botón de arma */
+#rotate-hint{display:none;position:fixed;inset:0;z-index:50;background:#140e0aee;color:#ffe2b8;text-align:center;align-items:center;justify-content:center;font-size:26px;font-weight:900;line-height:1.5}
+#rotate-hint small{font-size:14px;font-weight:600;color:#cdb79b}
+@media (orientation:portrait){.touch #rotate-hint{display:flex}}
+.act-btn.weapon{width:74px;height:74px;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;padding:0;background:radial-gradient(circle at 35% 28%,#d9d9de,#3b3b44 72%);border-color:#d9d9de;box-shadow:0 5px 0 #17171c,0 12px 20px #0009;color:#fff}
+.act-btn.weapon span{font-size:26px}.act-btn.weapon small{font-size:9.5px;font-weight:900}
+.act-btn.weapon.armed{background:radial-gradient(circle at 35% 28%,#ffb4a4,#b3261e 72%);border-color:#ffd0c8;box-shadow:0 5px 0 #5a0f0a,0 12px 20px #0009}
+.act-btn.weapon.hidden{display:none}
+.hp-chip{position:absolute;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:170px;height:18px;border-radius:10px;background:#0009;border:2px solid #fff8;overflow:hidden}
+.hp-chip i{display:block;height:100%;background:linear-gradient(#7ff0a0,#2fae5c);width:100%}
+.hp-chip b{position:absolute;inset:0;text-align:center;font-size:11px;line-height:14px}
+
+#dmg-flash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle,#0000 45%,#e0301f99 100%);transition:opacity .35s}
+#dmg-flash.on{opacity:1;transition:none}
+.hp-chip.hidden{display:none}
+.role-seg button{flex:1 1 30%}
