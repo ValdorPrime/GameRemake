@@ -1,0 +1,25 @@
+/* Distribución táctil para teléfono en horizontal. Complementa style.css sin reemplazarlo. */
+
+/* Joystick: abajo a la izquierda. transform:none corrige el desplazamiento que lo subía a media pantalla. */
+#play.touch #joy-base{left:calc(env(safe-area-inset-left,0px) + 28px);bottom:calc(env(safe-area-inset-bottom,0px) + 30px);top:auto;transform:none}
+#play.touch #joy-base.sprint{border-color:#7ff0d8;box-shadow:0 0 0 6px #58c2b066}
+#play.touch #joy-base::after{content:"Empuja más para correr";position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:5px;font-size:10px;font-weight:800;white-space:nowrap;opacity:.8;text-shadow:0 1px 3px #000}
+
+/* Correr ya va en el joystick */
+#play.touch #btn-run{display:none}
+#play.touch .act-wrap{right:max(18px,env(safe-area-inset-right,0px));bottom:max(22px,env(safe-area-inset-bottom,0px))}
+#play.touch #btn-jump{width:88px;height:88px}
+
+/* Acción, habilidad y guardar arma en abanico alrededor de SALTAR */
+#play.touch .ctx-wrap{display:contents}
+#play.touch #btn-act{position:absolute;width:78px;height:78px;right:calc(max(18px,env(safe-area-inset-right,0px)) + 102px);bottom:max(18px,env(safe-area-inset-bottom,0px))}
+#play.touch #btn-ability{position:absolute;width:62px;height:62px;right:calc(max(18px,env(safe-area-inset-right,0px)) + 52px);bottom:calc(max(22px,env(safe-area-inset-bottom,0px)) + 94px)}
+#play.touch #btn-weapon{position:absolute;width:52px;height:52px;right:calc(max(18px,env(safe-area-inset-right,0px)) + 128px);bottom:calc(max(22px,env(safe-area-inset-bottom,0px)) + 84px)}
+#play.touch #btn-weapon span{font-size:18px}
+/* Sin arma en la mano, el botón de acción ya dice SACAR ARMA: no se repite */
+#play.touch #btn-weapon:not(.armed){display:none}
+
+/* Pantallas bajas: el panel de misiones no debe llegar hasta los botones */
+@media (max-height:430px){
+  #play.touch #missions{font-size:11px;line-height:1.25;padding:5px 9px;width:min(210px,28vw)}
+}
