@@ -3,10 +3,11 @@ import { createMaterials } from '../render/Materials.js';
 import { VisualSink } from '../render/Sink.js';
 import { createWorld } from '../world/World.js';
 import { CharacterBody, stepBody } from '../physics/Collision.js';
-import { Cuy, CUY_TYPES } from '../characters/Cuy.js';
+import { Cuy, CUY_TYPES, STYLES } from '../characters/Cuy.js';
+import { Ambient } from '../world/Ambient.js';
 import { ThirdPersonCamera } from '../camera/ThirdPersonCamera.js';
 import { Controls } from '../input/Controls.js';
-import { fillRoster, assignRoles, MATCH_SIZE, CAPTURE_RANGE, RESCUE_RANGE } from '../match/MatchConfig.js';
+import { fillRoster, assignRoles, MATCH_SIZE, RESCUE_RANGE, SHOT_RANGE, SHOT_COOLDOWN, SURVIVOR_HP } from '../match/MatchConfig.js';
 import { Match } from '../match/Match.js';
 import { Ability, ABILITIES } from '../systems/Abilities.js';
 import { Missions, CAP_CARRY_MUL } from '../systems/Missions.js';
@@ -16,7 +17,7 @@ const TAU = Math.PI * 2;
 const angDiff = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
 
 export class Game {
-  constructor(THREE, { canvas, touchRoot, onZone, onFps, onPause, onQuality, onHud, onToast, onEnd }) {
+  constructor(THREE, { canvas, touchRoot, onZone, onFps, onPause, onQuality, onHud, onToast, onEnd, onDamage }) {
     this.THREE = THREE;
     this.canvas = canvas;
     this.onZone = onZone || (() => {});
@@ -26,6 +27,7 @@ export class Game {
     this.onHud = onHud || (() => {});
     this.onToast = onToast || (() => {});
     this.onEnd = onEnd || (() => {});
+    this.onDamage = onDamage || (() => {});
     this.controls = new Controls(touchRoot, canvas);
     this.running = false;
     this.paused = false;
@@ -96,6 +98,7 @@ export class Game {
   _setupMatch(opts) {
     const T = this.THREE;
     const humans = [{ id: 'me', name: opts.name || 'Cuy', typeIndex: this.typeIndex }];
+    this.styleId = STYLES.some((x) => x.id === opts.style) ? opts.style : 'classic';
     let roster = fillRoster(humans, MATCH_SIZE, Math.random, CUY_TYPES.length);
     const force = opts.forceRole && opts.forceRole !== 'random' ? { id: 'me', role: opts.forceRole } : null;
     roster = assignRoles(roster, Math.random, force);
@@ -109,7 +112,8 @@ export class Game {
     this.myRole = me.role;
     roster.forEach((r, i) => {
       const type = CUY_TYPES[r.typeIndex % CUY_TYPES.length];
-      const cuy = new Cuy(T, this.mats, type, { name: r.name });
+      const cuy = new Cuy(T, this.mats, type, { name: r.name, style: r.id === 'me' ? this.styleId : STYLES[Math.floor(Math.random() * STYLES.length)].id, low: r.id !== 'me' && this.mobile });
+      cuy.root.rotation.order = 'YXZ';
       const p = sp[i];
       cuy.root.position.set(p[0], p[1], p[2]);
       const yaw = r.id === 'me' ? -Math.PI / 2 : Math.atan2(cx - p[0], cz - p[2]) + (Math.random() - 0.5) * 1.4;
@@ -210,6 +214,12 @@ export class Game {
     for (let i = 0; i < 3; i++) this.bursts.push({ mesh: mk(0xffffff), t: 0 });
     this.isSurvivor = this.myRole === 'survivor';
     this._applyBeaconVisibility();
+    this.ambient = new Ambient(T, this.scene, this.mats);
+    // Trazadores de los disparos
+    this.tracers = [];
+    const tgeo = new T.BoxGeometry(0.1, 0.1, 1), tmat = () => new T.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.9, blending: T.AdditiveBlending, depthWrite: false });
+    for (let i = 0; i < 4; i++) { const m = new T.Mesh(tgeo, tmat()); m.visible = false; this.scene.add(m); this.tracers.push({ m, t: 0 }); }
+    this.facingPitch = 0;
   }
 
   _applyBeaconVisibility() {
@@ -230,7 +240,7 @@ export class Game {
       hide: (on) => { this.hidden = on; this.match.setHidden('me', on); this.cuy.setAlpha(on ? 0.22 : 1); },
       decoy: (sec) => {
         const T = this.THREE;
-        const cuy = new Cuy(T, this.mats, CUY_TYPES[this.typeIndex % CUY_TYPES.length], { name: '' });
+        const cuy = new Cuy(T, this.mats, CUY_TYPES[this.typeIndex % CUY_TYPES.length], { name: '', style: this.styleId });
         cuy.setAlpha(0.85);
         this.scene.add(cuy.root);
         const body = new CharacterBody(this.body.x, this.body.y, this.body.z);
@@ -249,7 +259,7 @@ export class Game {
     sun.castShadow = true;
     const size = this.mobile ? 1024 : 2048;
     sun.shadow.mapSize.set(size, size);
-    const c = sun.shadow.camera; c.left = -34; c.right = 34; c.top = 34; c.bottom = -34; c.near = 1; c.far = 90;
+    const c = sun.shadow.camera; c.left = -30; c.right = 30; c.top = 30; c.bottom = -30; c.near = 1; c.far = 100;
     sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.06;
     s.add(sun); s.add(sun.target);
     this.sun = sun;
@@ -257,15 +267,15 @@ export class Game {
     lamp.position.set(13, 19.5, -22);
     s.add(lamp);
     const night = new T.PointLight(0xfff1c0, 0.5, 30, 1.8); // rendija de la puerta / luz del pasillo
-    night.position.set(0, 4, 23);
+    night.position.set(0, 4, 66);
     s.add(night);
   }
 
   // Motas de polvo flotando en la luz de la ventana
   _dust() {
-    const T = this.THREE, n = 140, pos = new Float32Array(n * 3), seed = [];
+    const T = this.THREE, n = 200, pos = new Float32Array(n * 3), seed = [];
     for (let i = 0; i < n; i++) {
-      pos[i * 3] = (Math.random() - 0.5) * 50; pos[i * 3 + 1] = Math.random() * 28; pos[i * 3 + 2] = (Math.random() - 0.5) * 50;
+      pos[i * 3] = (Math.random() - 0.5) * 50; pos[i * 3 + 1] = Math.random() * 28; pos[i * 3 + 2] = -25 + Math.random() * 95;
       seed.push(Math.random() * 10);
     }
     const g = new T.BufferGeometry();
@@ -350,7 +360,7 @@ export class Game {
 
     // Estado del jugador según la partida (capturado / espectador / a salvo)
     const lockedByMatch = me.state !== 'free' || ended;
-    if (lockedByMatch && !body._matchLock) { body._matchLock = true; body.locked = true; this._dropCap(); this.ability.cancel(this._ctx()); }
+    if (lockedByMatch && !body._matchLock) { body._matchLock = true; body.locked = true; this.cuy.setArmed(false); this._dropCap(); this.ability.cancel(this._ctx()); }
     if (!lockedByMatch && body._matchLock) { body._matchLock = false; body.locked = false; this.ability.reset(this._ctx()); this.cuy.setAlpha(1); this.hidden = false; }
 
     // Cámara y dirección de movimiento
@@ -381,6 +391,9 @@ export class Game {
     this._updateBots(dt);
     this._updateDecoys(dt);
     this._updateObjects(dt);
+    this.ambient.update(this.time);
+    for (const tr of this.tracers) { if (tr.t > 0) { tr.t -= dt; if (tr.t <= 0) tr.m.visible = false; } }
+    this.sun.target.position.set(body.x, 0, body.z); this.sun.position.set(body.x - 8, 34, body.z - 22);
 
     // Orientación del personaje hacia donde se mueve
     const sp = Math.hypot(body.vx, body.vz);
@@ -391,6 +404,16 @@ export class Game {
     this.local.x = body.x; this.local.y = body.y; this.local.z = body.z;
     // Capturado: tumbado de lado
     this.local.lying += ((me.state === 'captured' ? 1 : 0) - this.local.lying) * Math.min(1, dt * 8);
+    // Inclinación del cuerpo según la pendiente (rampas): sube con el morro hacia arriba y baja con el morro hacia abajo
+    let pitchT = 0;
+    if (body.onGround && sp > 0.5) {
+      const fx = Math.sin(this.facing), fz = Math.cos(this.facing), k = 0.7;
+      const gh = (ox, oz) => body.y + 1.2 - phys.raycast(ox, body.y + 1.2, oz, 0, -1, 0, 3);
+      const dh = gh(body.x + fx * k, body.z + fz * k) - gh(body.x - fx * k, body.z - fz * k);
+      pitchT = Math.max(-0.55, Math.min(0.55, -Math.atan2(dh, 2 * k)));
+    }
+    this.facingPitch += (pitchT - this.facingPitch) * Math.min(1, dt * 9);
+    root.rotation.x = this.facingPitch;
     root.rotation.z = this.local.lying * Math.PI / 2;
     root.position.y += this.local.lying * 0.35;
     root.visible = me.state !== 'spectator';
@@ -432,7 +455,7 @@ export class Game {
 
   _dropCap() {
     if (!this.carryingCap) return;
-    this.carryingCap = false; this.body.carryMul = 1;
+    this.carryingCap = false; this._applyMuls();
     this.missions.dropCap('me', [this.body.x, this.body.y, this.body.z]);
   }
 
@@ -453,15 +476,7 @@ export class Game {
     const m = this.match, me = m.get('me'), b = this.body, pos = [b.x, b.y, b.z];
     this.ctxAction = null;
     if (me.role === 'impostor') {
-      const t = this._nearest((p) => p.role === 'survivor' && p.state === 'free', CAPTURE_RANGE + 0.8);
-      if (t) {
-        this.ctxAction = { label: me.captureCd > 0 ? `ESPERA ${Math.ceil(me.captureCd)}` : 'CAPTURAR', disabled: me.captureCd > 0 };
-        if (input.interact) {
-          const r = m.tryCapture('me', t.p.id, t.d);
-          if (r.ok) this.onToast('Capturaste a ' + t.p.name);
-          else this.onToast({ cooldown: 'Aún recargando', range: 'Acércate más', hidden: 'No lo encuentras: está escondido', shield: '¡Tenía una tapa y se salvó!', immune: 'Acaba de ser rescatado' }[r.reason] || '');
-        }
-      }
+      this._impostorWeapon(dt, input, me);
       return;
     }
     // Superviviente: rescatar > soltar chapa > recoger chapa > palanca
@@ -473,13 +488,13 @@ export class Game {
     } else if (this.carryingCap) {
       this.ctxAction = { label: 'SOLTAR' };
       if (input.interact) {
-        this.carryingCap = false; b.carryMul = 1;
+        this.carryingCap = false; this._applyMuls();
         mi.dropCap('me', pos);
         this.onToast(mi.cap.delivered ? '¡Chapa entregada!' : 'Soltaste la chapa');
       }
     } else if (mi.canPickCap('me', pos)) {
       this.ctxAction = { label: 'RECOGER' };
-      if (input.interact && mi.pickCap('me', pos)) { this.carryingCap = true; b.carryMul = CAP_CARRY_MUL; this.onToast('Llévala al comedero de la jaula'); }
+      if (input.interact && mi.pickCap('me', pos)) { this.carryingCap = true; this._applyMuls(); this.onToast('Llévala al comedero de la jaula'); }
     } else if (mi.nearLever(pos)) {
       this.ctxAction = { label: 'ACTIVAR (mantén)', hold: true };
     }
@@ -496,11 +511,74 @@ export class Game {
     if (mi.allDone() && !m.exitOpen) m.setExitOpen(true);
   }
 
+
+  // Impostor: R / botón saca o guarda el arma. Armado, E / botón dispara (mantener = ráfaga) con 10 de daño; 5 tiros derriban.
+  _impostorWeapon(dt, input, me) {
+    const m = this.match, b = this.body;
+    if (input.weapon) this._toggleWeapon();
+    if (!me.armed) { this.ctxAction = { label: 'SACAR ARMA' }; if (input.interact) this._toggleWeapon(); return; }
+    const cd = Math.max(me.shotCd, me.drawLeft);
+    this.ctxAction = { label: cd > 0 ? 'RECARGA' : 'DISPARAR', disabled: cd > 0 };
+    if (!(input.interact || input.interactHeld) || cd > 0) return;
+    // Apuntado asistido: el superviviente libre más alineado con la cámara dentro de un cono, con línea de tiro libre
+    const f = this.cam.forward(), phys = this.world.physics;
+    let best = null, bestScore = 1e9;
+    for (const p of m.list()) {
+      if (p.id === 'me' || p.role !== 'survivor' || p.state !== 'free') continue;
+      const a = this.actors.get(p.id);
+      const dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz);
+      if (d > SHOT_RANGE || d < 0.01 || Math.abs(a.y - b.y) > 5) continue;
+      const ang = Math.acos(Math.max(-1, Math.min(1, (dx * f[0] + dz * f[1]) / d)));
+      if (ang > 0.42) continue;
+      const dy = (a.y + 0.6) - (b.y + 0.7), L = Math.hypot(d, dy);
+      if (phys.raycast(b.x, b.y + 0.7, b.z, dx / L, dy / L, dz / L, L - 0.6, true) < L - 0.7) continue; // pared o mueble de por medio (los barrotes no tapan)
+      const score = ang * 10 + d * 0.15;
+      if (score < bestScore) { bestScore = score; best = { p, a, d }; }
+    }
+    // El cuy se gira hacia donde dispara
+    const yaw = best ? Math.atan2(best.a.x - b.x, best.a.z - b.z) : Math.atan2(f[0], f[1]);
+    this.facing = yaw;
+    this.cuy.fireFlash();
+    const gx = b.x + Math.sin(yaw) * 1.2, gy = b.y + 0.75, gz = b.z + Math.cos(yaw) * 1.2;
+    if (!best) { me.shotCd = SHOT_COOLDOWN; this._tracer(gx, gy, gz, gx + Math.sin(yaw) * 14, gy, gz + Math.cos(yaw) * 14); return; }
+    const r = m.shoot('me', best.p.id, best.d);
+    this._tracer(gx, gy, gz, best.a.x, best.a.y + 0.6, best.a.z);
+    if (r.ok) { best.a.cuy.flash(0.3); this.onToast(r.captured ? `${best.p.name} cayó (0/${SURVIVOR_HP})` : `Impacto a ${best.p.name}: ${r.hp}/${SURVIVOR_HP}`); }
+    else if (r.reason === 'shield') this.onToast('¡Tenía una tapa y absorbió el disparo!');
+    else if (r.reason === 'hidden') this.onToast('No lo encuentras: está escondido');
+  }
+
+  _toggleWeapon() {
+    const m = this.match, me = m.get('me');
+    if (me.role !== 'impostor' || me.state !== 'free') return;
+    m.setArmed('me', !me.armed);
+    this.cuy.setArmed(me.armed);
+    this._applyMuls();
+    this._burst(me.armed ? 0x6a6a7a : 0xffffff);
+    this.onToast(me.armed ? 'Sacaste el arma: traje negro y gafas' : 'Guardaste el arma: vuelves a ser un cuy normal');
+  }
+
+  _applyMuls() {
+    const me = this.match.get('me');
+    this.body.carryMul = (this.carryingCap ? CAP_CARRY_MUL : 1) * (me.armed ? 0.92 : 1);
+  }
+
+  _tracer(x0, y0, z0, x1, y1, z1) {
+    const tr = this.tracers.find((t) => t.t <= 0) || this.tracers[0];
+    const dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, L = Math.hypot(dx, dy, dz) || 1;
+    tr.m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    tr.m.scale.set(1, 1, L);
+    tr.m.lookAt(x1, y1, z1);
+    tr.m.visible = true; tr.t = 0.09;
+  }
+
   _handleEvents() {
     const m = this.match;
     for (const e of m.drainEvents()) {
       const name = (id) => (id === 'me' ? 'Tú' : m.get(id)?.name || '?');
-      if (e.type === 'captured') {
+      if (e.type === 'hit') {
+        if (e.victim === 'me') { this.onToast(`¡Te dispararon! ${e.hp}/${SURVIVOR_HP}`); this.cuy.flash(0.4); this.onDamage(); }
+      } else if (e.type === 'captured') {
         if (e.victim === 'me') this.onToast('¡Te capturaron! Alguien debe rescatarte en 60 s');
       } else if (e.type === 'rescued') {
         if (e.victim === 'me') this.onToast('¡Te rescataron! 4 s de inmunidad');
@@ -536,6 +614,7 @@ export class Game {
       c.root.visible = p.state !== 'spectator';
       if (c.shadow) c.shadow.visible = p.state !== 'spectator';
       if (p.state === 'captured') c.setTagText(`${a.tagBase} ${Math.ceil(p.captureLeft)} s${p.rescueProgress > 0 ? ' ↑' : ''}`, '#ffb066');
+      else if (p.role === 'survivor' && p.hp < SURVIVOR_HP && p.state === 'free') c.setTagText(`${a.tagBase} ♥${p.hp}`, '#ff9a8a');
       else c.setTagText(a.tagBase, m.get('me').role === 'impostor' && p.role === 'impostor' ? '#ff8a78' : '#fff1d6');
       if (c.root.visible) c.update(dt, { speed: 0, onGround: true, vy: 0, landImpact: 0, run: false });
       if (c.shadow && c.root.visible) c.shadow.position.set(a.x, a.y + 0.05, a.z);
@@ -599,6 +678,7 @@ export class Game {
       action: this.ctxAction || null,
       shield: me.shield, immune: me.immune, captureLeft: me.state === 'captured' ? me.captureLeft : 0,
       carrying: this.carryingCap, ended: m.phase === 'ended',
+      hp: me.hp, maxHp: SURVIVOR_HP, armed: me.armed,
     };
   }
 

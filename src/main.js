@@ -35,9 +35,10 @@ async function enterGame() {
       onHud: (h) => ui.updateHud(h),
       onToast: (t) => t && ui.toast(t),
       onEnd: (r) => ui.showEnd(r),
+      onDamage: () => ui.flashDamage(),
     });
     window.__game = game; // depuración y pruebas
-    await game.init((f, label) => ui.setProgress(f, label), { name: ui.playerName(), typeIndex: ui.selected, forceRole: ui.role });
+    await game.init((f, label) => ui.setProgress(f, label), { name: ui.playerName(), typeIndex: ui.selected, forceRole: ui.role, style: ui.style });
     ui.setHud(ui.playerName());
     ui.stopLoading();
     ui.showPlay();
@@ -65,3 +66,24 @@ $('btn-end-menu').addEventListener('click', () => location.reload());
 $('btn-quit').addEventListener('click', () => location.reload());
 document.querySelectorAll('#quality-seg button').forEach((b) => b.addEventListener('click', () => game && game.setQuality(Number(b.dataset.q))));
 document.addEventListener('visibilitychange', () => { if (document.hidden && game && game.running && !game.paused) game.pause(true); });
+
+// Pantalla completa + bloqueo en horizontal (donde el navegador lo permita)
+async function toggleFullscreen() {
+  const el = document.documentElement;
+  try {
+    if (!document.fullscreenElement) {
+      await (el.requestFullscreen || el.webkitRequestFullscreen).call(el, { navigationUI: 'hide' });
+      if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape').catch(() => {});
+    } else {
+      if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+      await document.exitFullscreen();
+    }
+  } catch (e) { /* algunos navegadores (iOS) no lo permiten */ }
+}
+const canFull = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+for (const id of ['btn-full', 'btn-full-menu']) {
+  const b = document.getElementById(id);
+  if (!b) continue;
+  if (!canFull) b.style.display = 'none';
+  else b.addEventListener('click', toggleFullscreen);
+}

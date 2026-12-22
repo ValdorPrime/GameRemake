@@ -12,7 +12,7 @@ export class Controls {
     this.jumpHeld = false;
     this.runHeld = false;
     this.pausePressed = false;
-    this.interactPressed = false; this.interactHeld = false; this.abilityPressed = false;
+    this.interactPressed = false; this.interactHeld = false; this.abilityPressed = false; this.weaponPressed = false;
     this.enabled = false;
     this.keys = new Set();
     this.touchMode = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -50,6 +50,7 @@ export class Controls {
       if (!this.enabled) return;
       if (e.code === 'Escape' || e.code === 'KeyP') { this.pausePressed = true; e.preventDefault(); return; }
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+      if (e.code === 'KeyR' && !this.keys.has('KeyR')) this.weaponPressed = true;
       if (e.code === 'KeyE' && !this.keys.has('KeyE')) this.interactPressed = true;
       if (e.code === 'KeyE') this.interactHeld = true;
       if ((e.code === 'KeyQ' || e.code === 'KeyF') && !this.keys.has(e.code)) this.abilityPressed = true;
@@ -84,26 +85,32 @@ export class Controls {
         const target = t.target;
         if (target.closest && target.closest('.act-btn, .round')) continue; // los botones gestionan su propio toque
         handled = true;
-        if (t.clientX < window.innerWidth * 0.45 && !this._joy) {
-          this._joy = { id: t.identifier, ox: t.clientX, oy: t.clientY };
-          this._updateJoyVisual(0, 0, true, t.clientX, t.clientY);
+        if (t.clientX < window.innerWidth * 0.42 && t.clientY > window.innerHeight * 0.38 && !this._joy) {
+          // Joystick fijo abajo a la izquierda: el origen es el centro de su base, no donde cae el dedo
+          const r = this.joyBase.getBoundingClientRect();
+          this._joy = { id: t.identifier, ox: r.left + r.width / 2, oy: r.top + r.height / 2 };
+          this._updateJoyVisual(0, 0, true);
+          moveJoy(t);
         } else if (!this._look) {
           this._look = { id: t.identifier, x: t.clientX, y: t.clientY };
         }
       }
       if (handled) e.preventDefault();
     };
+    const moveJoy = (t) => {
+      const R = 56; let dx = t.clientX - this._joy.ox, dy = t.clientY - this._joy.oy;
+      const l = Math.hypot(dx, dy); if (l > R) { dx = (dx / l) * R; dy = (dy / l) * R; }
+      const mag = Math.min(1, Math.hypot(dx, dy) / R);
+      const dead = mag < 0.12 ? 0 : (mag - 0.12) / 0.88;
+      const a = Math.atan2(dy, dx);
+      this.move.x = Math.cos(a) * dead; this.move.y = -Math.sin(a) * dead;
+      this._updateJoyVisual(dx, dy, true);
+    };
     const moveT = (e) => {
       if (!this.enabled) return;
       for (const t of e.changedTouches) {
         if (this._joy && t.identifier === this._joy.id) {
-          const R = 56; let dx = t.clientX - this._joy.ox, dy = t.clientY - this._joy.oy;
-          const l = Math.hypot(dx, dy); if (l > R) { dx = (dx / l) * R; dy = (dy / l) * R; }
-          const mag = Math.min(1, Math.hypot(dx, dy) / R);
-          const dead = mag < 0.12 ? 0 : (mag - 0.12) / 0.88;
-          const a = Math.atan2(dy, dx);
-          this.move.x = Math.cos(a) * dead; this.move.y = -Math.sin(a) * dead;
-          this._updateJoyVisual(dx, dy, true);
+          moveJoy(t);
         } else if (this._look && t.identifier === this._look.id) {
           this.look.dx += (t.clientX - this._look.x) * 1.15; this.look.dy += (t.clientY - this._look.y) * 1.15;
           this._look.x = t.clientX; this._look.y = t.clientY;
@@ -139,13 +146,13 @@ export class Controls {
     const act = $('#btn-act'), abi = $('#btn-ability');
     press(act, () => { this.interactPressed = true; this.interactHeld = true; act.classList.add('down'); }, () => { this.interactHeld = false; act.classList.remove('down'); });
     press(abi, () => { this.abilityPressed = true; abi.classList.add('down'); }, () => abi.classList.remove('down'));
+    const wpn = $('#btn-weapon');
+    press(wpn, () => { this.weaponPressed = true; wpn.classList.add('down'); }, () => wpn.classList.remove('down'));
     pause.addEventListener('click', (e) => { e.stopPropagation(); if (this.enabled) this.pausePressed = true; });
   }
 
   _updateJoyVisual(dx, dy, active, cx, cy) {
     if (!this.joyBase) return;
-    if (active && cx !== undefined) { this.joyBase.style.left = cx + 'px'; this.joyBase.style.top = cy + 'px'; }
-    if (!active) { this.joyBase.style.left = ''; this.joyBase.style.top = ''; }
     this.joyBase.classList.toggle('active', active);
     this.joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
   }
@@ -163,10 +170,10 @@ export class Controls {
       jump: this.jumpPressed, jumpHeld: this.jumpHeld,
       run: this._runToggle || k.has('ShiftLeft') || k.has('ShiftRight'),
       pause: this.pausePressed,
-      interact: this.interactPressed, interactHeld: this.interactHeld, ability: this.abilityPressed,
+      interact: this.interactPressed, interactHeld: this.interactHeld, ability: this.abilityPressed, weapon: this.weaponPressed,
     };
     this.look.dx = this.look.dy = 0; this.zoom = 0; this.jumpPressed = false; this.pausePressed = false;
-    this.interactPressed = false; this.abilityPressed = false;
+    this.interactPressed = false; this.abilityPressed = false; this.weaponPressed = false;
     return out;
   }
 }

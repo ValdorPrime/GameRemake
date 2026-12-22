@@ -37,12 +37,16 @@ export function cuySVG(t, size = 'card') {
 export class UI {
   constructor() {
     this.screens = ['splash', 'menu', 'char', 'load', 'help', 'pause', 'end'];
-    this.role = 'random';
+    this.role = 'random'; this.style = 'classic';
     this.selected = 0;
     this.tipTimer = null;
     this._toastT = null;
     $('emblem').innerHTML = cuySVG(CUY_TYPES[0]);
     this._buildGrid();
+    document.querySelectorAll('#style-seg button').forEach((b) => b.addEventListener('click', () => {
+      this.style = b.dataset.s;
+      document.querySelectorAll('#style-seg button').forEach((x) => x.classList.toggle('on', x === b));
+    }));
     document.querySelectorAll('#role-seg button').forEach((b) => b.addEventListener('click', () => {
       this.role = b.dataset.r;
       document.querySelectorAll('#role-seg button').forEach((x) => x.classList.toggle('on', x === b));
@@ -126,11 +130,20 @@ export class UI {
     bt.classList.toggle('ready', ab.ready); bt.classList.toggle('active', ab.active);
     $('ab-cd').style.height = (ab.active ? 0 : Math.round(ab.cdFrac * 100)) + '%';
     bt.title = ab.hint;
+    // Arma (impostor) y vida (supervivientes)
+    const wp = $('btn-weapon');
+    wp.classList.toggle('hidden', h.role !== 'impostor');
+    wp.classList.toggle('armed', !!h.armed);
+    $('wp-name').textContent = h.armed ? 'Guardar' : 'Sacar arma';
+    const hpc = $('hp-chip'); hpc.classList.toggle('hidden', h.role !== 'survivor');
+    $('hp-fill').style.width = Math.max(0, h.hp / h.maxHp * 100) + '%';
+    $('hp-text').textContent = `♥ ${h.hp}/${h.maxHp}`;
     // Acción contextual
     const act = $('btn-act');
     act.classList.toggle('idle', !h.action); act.classList.toggle('off', !!(h.action && h.action.disabled));
-    $('act-label').textContent = h.action ? h.action.label : (h.role === 'impostor' ? 'CAPTURAR' : 'ACCIÓN');
+    $('act-label').textContent = h.action ? h.action.label : (h.role === 'impostor' ? 'SACAR ARMA' : 'ACCIÓN');
   }
+  flashDamage() { const d = $('dmg-flash'); d.classList.add('on'); setTimeout(() => d.classList.remove('on'), 90); }
   showEnd({ winner, reason, myRole, mine }) {
     const won = (winner === 'survivors') === (myRole === 'survivor');
     $('end-kicker').textContent = won ? '¡VICTORIA!' : 'DERROTA';
