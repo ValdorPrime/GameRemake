@@ -16,10 +16,14 @@ Hoy hay un solo humano (tú); el multijugador (Fase 4) usará el mismo `fillRost
 | Área | Estado |
 |---|---|
 | Arquitectura modular, física propia (14 pruebas), dormitorio con 7 zonas y rutas secretas, jaula | ✅ Fase 1 |
-| Cuy rediseñado (cuerpo en dos masas, cabeza grande, orejas, mejillas, bigotes, patas rosas), contorno oscuro, sombra bajo los pies, 5 aspectos | ✅ (aspecto sin verificar en móvil real) |
+| Cuy rediseñado según la referencia (pelaje esponjoso con mechones y remolino, franja blanca, ojos grandes con brillos, orejas de rosa), contorno, sombra, 5 pelajes y 6 estilos cosméticos (Clásico, Explorador, Bombero, Constructor, Rey, Ninja) | ✅ (aspecto sin verificar en móvil real) |
+| Dormitorio ampliado ×1,9 con una **sala de estar**: sofá con escondite debajo, sillón, mesa baja, rascador de plataformas, cómoda con acuario, tele, librería, saco puf, tren de juguete móvil, lámpara y planta | ✅ alcance comprobado |
+| Animaciones del escenario: ventilador, cortinas, péndulo, planta, peces y burbujas, móvil colgante, haces de luz, lámpara | ✅ |
+| Rampa de la cama sin escalones que traben; el cuy se inclina con la pendiente; colcha acolchada con textura | ✅ |
+| Joystick fijo abajo a la izquierda, botón de pantalla completa (bloquea horizontal donde el navegador lo permite) | ✅ |
 | Cámara más lejana y alta, niebla suave, más luz, antialias | ✅ (sin verificar en móvil real) |
 | Partida de 15 con bots de relleno, roles aleatorios (o a elegir para probar) | ✅ lógica con 21 pruebas |
-| Capturar (E / botón), cooldown 8 s, rango, escondido y tapa | ✅ |
+| **Arma del impostor:** R / botón saca o guarda el arma (con ella: traje negro + gafas; guardada: cuy normal). E dispara, 10 de daño; los supervivientes tienen 50 de vida (5 disparos). Apuntado asistido con la cámara, línea de tiro libre, escondidos, tapa que absorbe un disparo | ✅ lógica con pruebas |
 | Capturado: 60 s para ser rescatado (mantener E 3 s), inmunidad 4 s, si no → espectador | ✅ |
 | 5 habilidades (veloz, excavador, escurridizo, saltador, astuto) con duración y recarga | ✅ 12 pruebas + prueba en navegador de Impulso |
 | Misiones cooperativas con mecánica real: 6 semillas · llevar la chapa al comedero (te frena) · mantener la palanca 3 s | ✅ |
@@ -40,7 +44,7 @@ Abrir mediante GitHub Pages o un servidor estático (`python3 -m http.server`). 
 
 ### Controles
 - **Móvil:** joystick a la izquierda · arrastrar a la derecha para mirar · SALTAR (mantener = más alto) · CORRER (alterna) · botón de habilidad y botón de acción (CAPTURAR / RESCATAR / RECOGER / ACTIVAR).
-- **PC:** WASD/flechas · Espacio saltar · Shift correr · **E** acción (mantener para rescatar/palanca) · **Q** habilidad · arrastrar con el ratón para mirar · rueda = zoom · Esc pausa.
+- **PC:** WASD/flechas · Espacio saltar · Shift correr · **E** acción (mantener para rescatar/palanca) · **Q** habilidad · **R** sacar/guardar arma (impostor) · arrastrar con el ratón para mirar · rueda = zoom · Esc pausa.
 
 ## Pruebas automáticas (Node, sin dependencias)
 
@@ -51,6 +55,7 @@ node tests/sink.test.mjs      # la geometría visual no tiene caras invertidas
 node tests/match.test.mjs     # reglas de partida: roster de 15, roles, captura, rescate, victoria
 node tests/abilities.test.mjs # habilidades: duración, recarga, límites
 node tests/missions.test.mjs  # misiones cooperativas
+node tests/bed.test.mjs       # la rampa de la cama y la colcha no traben al cuy
 ```
 
 `reach.test.mjs` (tarda ~1,5 min) comprueba también los puntos de misión, las tapas y que la rendija de la madriguera sólo la cruza el excavador encogido. Es la red de seguridad del parkour: si se cambia un mueble y una zona queda inaccesible, falla.
@@ -62,7 +67,7 @@ index.html · css/style.css
 src/main.js                 flujo de pantallas, carga de Three.js bajo demanda
 src/core/Game.js            motor: escena, luces, ciclo, calidad adaptativa
 src/physics/Collision.js    física y colisiones (sin Three.js, probable en Node)
-src/world/                  World.js, Builder.js, Props.js y zones/ (Shell, Bed, Desk, Wardrobe, Toys, Shelf, Cage, Secrets)
+src/world/                  World.js, Builder.js, Props.js, Ambient.js (animaciones) y zones/ (Shell, Bed, Desk, Wardrobe, Toys, Shelf, Cage, Secrets, Lounge)
 src/render/                 Materials.js (texturas procedurales), Sink.js (geometría fusionada por material)
 src/characters/Cuy.js       modelo, contorno, sombra, etiqueta y animaciones del cuy
 src/match/                  MatchConfig.js (15 participantes, roles) y Match.js (reglas puras)

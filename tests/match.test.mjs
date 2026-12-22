@@ -146,3 +146,29 @@ test('snapshot serializable', () => {
 });
 
 console.log(`\n${passed} pruebas correctas`);
+
+// ---- Arma del impostor: 50 de vida, 10 de daño ----
+{
+  const mk = () => { const m = new Match([
+    { id: 'i', name: 'I', role: 'impostor', kind: 'human' }, { id: 's1', name: 'S1', role: 'survivor', kind: 'bot' },
+    { id: 's2', name: 'S2', role: 'survivor', kind: 'bot' }, { id: 's3', name: 'S3', role: 'survivor', kind: 'bot' }]); m.start(); return m; };
+  const m = mk();
+  assert.equal(m.get('s1').hp, 50, 'los supervivientes empiezan con 50 de vida');
+  assert.equal(m.shoot('i', 's1', 5).reason, 'holstered', 'no se puede disparar con el arma guardada');
+  assert.ok(m.setArmed('i', true));
+  assert.equal(m.shoot('i', 's1', 5).reason, 'drawing', 'hay que esperar a sacar el arma');
+  m.update(0.7);
+  let r = m.shoot('i', 's1', 5); assert.ok(r.ok && r.hp === 40, 'un disparo quita 10');
+  assert.equal(m.shoot('i', 's1', 5).reason, 'cooldown');
+  for (let k = 0; k < 3; k++) { m.update(0.6); r = m.shoot('i', 's1', 5); assert.ok(r.ok && !r.captured); }
+  assert.equal(m.get('s1').hp, 10);
+  m.update(0.6); r = m.shoot('i', 's1', 5);
+  assert.ok(r.captured && m.get('s1').state === 'captured', 'el quinto disparo captura');
+  m.update(0.6); assert.equal(m.shoot('i', 's2', 99).reason, 'range');
+  m.update(0.6); m.setHidden('s2', true); assert.equal(m.shoot('i', 's2', 8).reason, 'hidden');
+  m.setHidden('s2', false); m.giveShield('s2', 10); m.update(0.6);
+  assert.equal(m.shoot('i', 's2', 8).reason, 'shield'); assert.equal(m.get('s2').hp, 50);
+  assert.equal(m.setArmed('s2', true), false, 'un superviviente no puede armarse');
+  m.setArmed('i', false); m.update(0.6); assert.equal(m.shoot('i', 's3', 5).reason, 'holstered');
+  console.log('ok arma del impostor');
+}

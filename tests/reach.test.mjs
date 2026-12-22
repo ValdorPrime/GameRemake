@@ -77,6 +77,7 @@ const ms = world.missionSpots;
 ms.seeds.forEach((p, i) => targets.push([`Misión: semilla ${i + 1}`, p[0], p[1], p[2]]));
 targets.push(['Misión: chapa (origen)', ...ms.cap.from], ['Misión: comedero', ...ms.cap.deliver], ['Misión: palanca', ...ms.lever]);
 ms.tapas.forEach((p, i) => targets.push([`Objeto: tapa ${i + 1}`, p[0], p[1], p[2]]));
+for (const [n, x, y, z] of [['Salón: asiento del sofá', -21, 3.4, 48], ['Salón: brazo del sofá', -20, 5.4, 39], ['Salón: mesa baja', 0, 3.4, 43], ['Salón: sillón', 19, 3.2, 46], ['Salón: saco puf', 8.7, 2.0, 53.7], ['Salón: cima del rascador', 0, 13.2, 58], ['Salón: cómoda', 13.6, 9.6, 62], ['Salón: sobre el tren', -12, 2.6, 34.4], ['Salón: bajo el sofá', -21, 0, 48], ['Salón: bajo la mesa', 0, 0, 43], ['Salón: sobre el mueble de la tele', 0, 4.6, 66.5]]) targets.push([n, x, y, z]);
 let bad = 0;
 for (const [n, x, y, z] of targets) {
   const ok = n === 'Misión: comedero' ? near(x, y, z, ms.cap.deliverRadius, ms.cap.deliverRadius) : near(x, y, z);
@@ -87,7 +88,7 @@ if (bad) { console.error(`\n${bad} zonas inaccesibles`); process.exitCode = 1; }
 
 // Madriguera del excavador: sólo se cruza la rendija con el cuerpo encogido (radio .22 / alto .55)
 function crossSlit(squeezed) {
-  const b = new CharacterBody(0, 0, -14.8);
+  const b = new CharacterBody(0, 0, -14.3);
   settle(b);
   if (squeezed) b.resize(P, 0.22, 0.55);
   for (let i = 0; i < 400; i++) stepBody(P, b, { wishX: 0, wishZ: -1, run: false, jump: false, jumpHeld: false }, DT);
