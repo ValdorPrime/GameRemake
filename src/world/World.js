@@ -9,6 +9,7 @@ import { buildToys } from './zones/Toys.js';
 import { buildShelf } from './zones/Shelf.js';
 import { buildCage, chooseSpawns, CAGE } from './zones/Cage.js';
 import { buildSecrets } from './zones/Secrets.js';
+import { buildLounge } from './zones/Lounge.js';
 
 // Escalón mínimo para ascensor de juguete (plataforma vertical entre el suelo y el escritorio)
 function buildLift(b) {
@@ -29,6 +30,7 @@ export function createWorld(sink = null) {
   buildShelf(b);
   buildCage(b);
   buildSecrets(b);
+  buildLounge(b);
   buildLift(b);
 
   // El primer punto (el del jugador local) es el más cercano a la puerta de la jaula
@@ -36,10 +38,10 @@ export function createWorld(sink = null) {
   const spawns = chooseSpawns(physics, 15).sort((a, c) => Math.hypot(a[0] - door[0], a[2] - door[1]) - Math.hypot(c[0] - door[0], c[2] - door[1]));
   // Puntos de misión (todas las superficies están comprobadas como alcanzables en tests/reach.test.mjs)
   const missionSpots = {
-    seeds: [[16, 12, -12], [-16, 6.9, -10], [18.6, 12, 0], [-8, 4, 18], [0, 11, -23.5], [-20, 12.6, 10]],
+    seeds: [[16, 12, -12], [-16, 6.9, -10], [18.6, 12, 0], [-8, 4, 18], [0, 11, -23.5], [-20, 12.6, 10], [-21, 3.4, 48], [13.6, 9.6, 62], [0, 13.2, 58]],
     cap: { from: [21, 12, -13], deliver: [12, CAGE.trayTop, 18.8], deliverRadius: 3.2 },
     lever: [19.5, 24, 2.5],
-    tapas: [[-16, 6.9, -9], [-2.2, 7.2, 10.5], [18.6, 18, -2]], // tapas: escudo de un solo uso
+    tapas: [[-16, 6.9, -9], [-2.2, 7.2, 10.5], [18.6, 18, -2], [0, 3.4, 43], [19.5, 3.2, 46]], // tapas: escudo de un solo uso
 
     cage: { x0: CAGE.x0, x1: CAGE.x1, z0: CAGE.z0, z1: CAGE.z1, lamp: [CAGE.x0 + 0.5, CAGE.barTop - 0.8, 13.3] },
   };

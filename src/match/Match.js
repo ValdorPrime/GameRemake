@@ -8,6 +8,7 @@
 // Victoria de IMPOSTORES: no queda ningún superviviente en juego ni en la jaula, o se acaba el tiempo.
 import {
   MATCH_SECONDS, CAPTURE_SECONDS, CAPTURE_RANGE, CAPTURE_COOLDOWN, RESCUE_RANGE, RESCUE_HOLD, RESCUE_IMMUNITY, HIDE_DETECT_RANGE,
+  SURVIVOR_HP, SHOT_DAMAGE, SHOT_COOLDOWN, DRAW_TIME, SHOT_RANGE, RESCUED_HP,
 } from './MatchConfig.js';
 
 export class Match {
@@ -16,7 +17,7 @@ export class Match {
     for (const p of roster) {
       this.players.set(p.id, {
         id: p.id, name: p.name, kind: p.kind, typeIndex: p.typeIndex, role: p.role,
-        state: 'free', captureLeft: 0, captureCd: 0, shield: 0, immune: 0, hidden: false, rescueProgress: 0, rescuer: null,
+        state: 'free', hp: p.role === 'survivor' ? SURVIVOR_HP : 100, armed: false, drawLeft: 0, shotCd: 0, captureLeft: 0, captureCd: 0, shield: 0, immune: 0, hidden: false, rescueProgress: 0, rescuer: null,
       });
     }
     this.timeLeft = seconds;
@@ -74,6 +75,41 @@ export class Match {
     return { ok: true };
   }
 
+  // ---- Arma del impostor: sacar/guardar y disparar (10 de daño; los supervivientes tienen 50 de vida) ----
+  setArmed(id, on) {
+    const p = this.get(id);
+    if (!p || p.role !== 'impostor' || p.state !== 'free' || this.phase !== 'playing') return false;
+    if (p.armed === on) return true;
+    p.armed = on; p.drawLeft = on ? DRAW_TIME : 0;
+    this._emit(on ? 'drawn' : 'holstered', { id });
+    return true;
+  }
+  // dist = distancia al objetivo (la línea de tiro libre la comprueba quien llama)
+  shoot(impostorId, victimId, dist) {
+    if (this.phase !== 'playing') return { ok: false, reason: 'no-playing' };
+    const a = this.get(impostorId), v = this.get(victimId);
+    if (!a || !v) return { ok: false, reason: 'unknown' };
+    if (a.role !== 'impostor' || a.state !== 'free') return { ok: false, reason: 'not-impostor' };
+    if (!a.armed) return { ok: false, reason: 'holstered' };
+    if (a.drawLeft > 0) return { ok: false, reason: 'drawing' };
+    if (a.shotCd > 0) return { ok: false, reason: 'cooldown' };
+    a.shotCd = SHOT_COOLDOWN; // el disparo se gasta aunque falle
+    if (v.role !== 'survivor' || v.state !== 'free') return { ok: false, reason: 'bad-target' };
+    if (dist > SHOT_RANGE) return { ok: false, reason: 'range' };
+    if (v.hidden && dist > HIDE_DETECT_RANGE) return { ok: false, reason: 'hidden' };
+    if (v.immune > 0) return { ok: false, reason: 'immune' };
+    if (v.shield > 0) { v.shield = 0; this._emit('shieldBlocked', { impostor: a.id, victim: v.id }); return { ok: false, reason: 'shield', shielded: true }; }
+    v.hp = Math.max(0, v.hp - SHOT_DAMAGE);
+    this._emit('hit', { impostor: a.id, victim: v.id, hp: v.hp });
+    if (v.hp <= 0) {
+      v.state = 'captured'; v.captureLeft = CAPTURE_SECONDS; v.hidden = false; v.rescueProgress = 0; v.rescuer = null;
+      this._emit('captured', { impostor: a.id, victim: v.id });
+      this._checkWin();
+      return { ok: true, hp: 0, captured: true };
+    }
+    return { ok: true, hp: v.hp, captured: false };
+  }
+
   // ---- Rescate ----
   // Llamar cada fotograma mientras el rescatador mantiene la interacción cerca. targetId=null cancela.
   setRescuing(rescuerId, targetId, dist = 0) {
@@ -95,7 +131,7 @@ export class Match {
       if (add > 0) p.rescueProgress += add; else p.rescueProgress = Math.max(0, p.rescueProgress - dt * 2); // se pierde si se suelta
       if (p.rescueProgress >= RESCUE_HOLD) {
         const by = p.rescuer;
-        p.state = 'free'; p.captureLeft = 0; p.rescueProgress = 0; p.immune = RESCUE_IMMUNITY; p.rescuer = null;
+        p.state = 'free'; p.hp = RESCUED_HP; p.captureLeft = 0; p.rescueProgress = 0; p.immune = RESCUE_IMMUNITY; p.rescuer = null;
         this._emit('rescued', { victim: p.id, by });
       }
     }
@@ -118,6 +154,9 @@ export class Match {
     this.timeLeft = Math.max(0, this.timeLeft - dt);
     for (const p of this.players.values()) {
       if (p.captureCd > 0) p.captureCd = Math.max(0, p.captureCd - dt);
+      if (p.shotCd > 0) p.shotCd = Math.max(0, p.shotCd - dt);
+      if (p.drawLeft > 0) p.drawLeft = Math.max(0, p.drawLeft - dt);
+      if (p.state !== 'free' && p.armed) p.armed = false;
       if (p.shield > 0) p.shield = Math.max(0, p.shield - dt);
       if (p.immune > 0) p.immune = Math.max(0, p.immune - dt);
     }

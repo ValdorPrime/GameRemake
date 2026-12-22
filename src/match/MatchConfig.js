@@ -10,6 +10,13 @@ export const RESCUE_HOLD = 3;           // segundos manteniendo la interacción 
 export const RESCUE_IMMUNITY = 4;       // inmunidad tras ser rescatado
 export const HIDE_DETECT_RANGE = 1.3;   // un escondido sólo es capturable si el impostor está muy cerca
 
+export const SURVIVOR_HP = 50;          // vida de los cuyes normales
+export const SHOT_DAMAGE = 10;          // daño por disparo del impostor (5 disparos para derribar)
+export const SHOT_COOLDOWN = 0.55;      // segundos entre disparos
+export const DRAW_TIME = 0.6;           // segundos que tarda en sacar el arma antes de poder disparar
+export const SHOT_RANGE = 22;           // alcance del disparo (unidades; ~1.8 m)
+export const RESCUED_HP = 30;           // vida con la que vuelve un rescatado
+
 export const impostorCount = (n) => Math.floor(n / 3);
 
 const BOT_NAMES = ['Canela', 'Pelusa', 'Nube', 'Bigotes', 'Maní', 'Chispa', 'Trufa', 'Migajas', 'Zanahoria', 'Lúcuma', 'Tostada', 'Ñoño', 'Pipa', 'Mote', 'Choclo', 'Cuchi', 'Rulo', 'Gofio'];

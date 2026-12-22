@@ -72,6 +72,24 @@ const painters = {
     for (let i = 32; i < S; i += 64) { ctx.fillRect(i, 0, 4, S); ctx.fillRect(0, i, S, 4); }
     noise(ctx, S, 12, 25);
   },
+  quilt(ctx, S) { // colcha acolchada: rombos cosidos y flores pequeñas
+    const g = ctx.createLinearGradient(0, 0, S, S); g.addColorStop(0, '#4f8fb0'); g.addColorStop(1, '#3b7394');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+    ctx.fillStyle = 'rgba(255,255,255,.10)'; for (let i = -S; i < S * 2; i += 32) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + 16, 0); ctx.lineTo(i + S + 16, S); ctx.lineTo(i + S, S); ctx.fill(); }
+    ctx.strokeStyle = 'rgba(255,244,214,.75)'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+    for (let i = -S; i < S * 2; i += 32) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + S, S); ctx.stroke(); ctx.beginPath(); ctx.moveTo(i + S, 0); ctx.lineTo(i, S); ctx.stroke(); }
+    ctx.setLineDash([]);
+    for (let y = 16; y < S; y += 32) for (let x = 16 + ((y / 32) % 2) * 0; x < S; x += 32) { ctx.fillStyle = '#ffd9a0'; ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 7); ctx.fill(); ctx.fillStyle = '#f08a6a'; ctx.beginPath(); ctx.arc(x, y, 1.4, 0, 7); ctx.fill(); }
+    noise(ctx, S, 41, 28);
+  },
+  sheet(ctx, S) { ctx.fillStyle = '#f2efe8'; ctx.fillRect(0, 0, S, S); ctx.strokeStyle = 'rgba(160,170,190,.18)'; for (let i = 0; i < S; i += 4) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, S); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(S, i); ctx.stroke(); } noise(ctx, S, 43, 22); },
+  sofa(ctx, S) { ctx.fillStyle = '#3f7f7a'; ctx.fillRect(0, 0, S, S); for (let y = 0; y < S; y += 3) { ctx.fillStyle = `rgba(255,255,255,${(y % 6) ? 0.05 : 0.0})`; ctx.fillRect(0, y, S, 1); } ctx.fillStyle = 'rgba(0,0,0,.08)'; for (let x = 0; x < S; x += 3) ctx.fillRect(x, 0, 1, S); noise(ctx, S, 47, 34, 1.2); },
+  rugWool(ctx, S) { ctx.fillStyle = '#d9b98a'; ctx.fillRect(0, 0, S, S); const cols = ['#b5523f', '#e8d7b0', '#3f6f8f', '#d9b98a']; for (let i = 0; i < 4; i++) { ctx.strokeStyle = cols[i]; ctx.lineWidth = 12; ctx.strokeRect(10 + i * 18, 10 + i * 18, S - 20 - i * 36, S - 20 - i * 36); } ctx.fillStyle = '#b5523f'; ctx.beginPath(); ctx.moveTo(S / 2, S * .3); ctx.lineTo(S * .7, S / 2); ctx.lineTo(S / 2, S * .7); ctx.lineTo(S * .3, S / 2); ctx.fill(); noise(ctx, S, 49, 50, 1.4); },
+  curtain(ctx, S) { for (let x = 0; x < S; x += 2) { const k = 0.5 + 0.5 * Math.sin(x / S * Math.PI * 8); ctx.fillStyle = `rgb(${Math.round(196 + k * 40)},${Math.round(92 + k * 34)},${Math.round(84 + k * 28)})`; ctx.fillRect(x, 0, 2, S); } noise(ctx, S, 53, 24); },
+  sisal(ctx, S) { ctx.fillStyle = '#c8a46c'; ctx.fillRect(0, 0, S, S); for (let y = 0; y < S; y += 5) { ctx.fillStyle = y % 10 ? '#a98650' : '#d8b97e'; ctx.fillRect(0, y, S, 3); } noise(ctx, S, 55, 26); },
+  leaf(ctx, S) { const g = ctx.createLinearGradient(0, 0, 0, S); g.addColorStop(0, '#5fbf68'); g.addColorStop(1, '#2f8a47'); ctx.fillStyle = g; ctx.fillRect(0, 0, S, S); ctx.strokeStyle = 'rgba(210,255,200,.55)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(S / 2, 0); ctx.lineTo(S / 2, S); ctx.stroke(); ctx.lineWidth = 1.5; for (let y = 8; y < S; y += 14) { ctx.beginPath(); ctx.moveTo(S / 2, y); ctx.lineTo(S * .1, y + 14); ctx.moveTo(S / 2, y); ctx.lineTo(S * .9, y + 14); ctx.stroke(); } },
+  clock(ctx, S) { ctx.fillStyle = '#f6efe0'; ctx.fillRect(0, 0, S, S); ctx.strokeStyle = '#4a2f1a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(S / 2, S / 2, S / 2 - 6, 0, 7); ctx.stroke(); ctx.fillStyle = '#4a2f1a'; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; ctx.fillRect(S / 2 + Math.cos(a) * S * .38 - 2, S / 2 + Math.sin(a) * S * .38 - 2, 5, 5); } ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(S / 2, S / 2); ctx.lineTo(S / 2 + 10, S / 2 - 22); ctx.moveTo(S / 2, S / 2); ctx.lineTo(S / 2 - 24, S / 2 + 8); ctx.stroke(); },
+  tv(ctx, S) { const g = ctx.createLinearGradient(0, 0, S, S); g.addColorStop(0, '#ff7a59'); g.addColorStop(.5, '#7a4cff'); g.addColorStop(1, '#22d3c5'); ctx.fillStyle = g; ctx.fillRect(0, 0, S, S); ctx.fillStyle = 'rgba(255,255,255,.18)'; for (let y = 0; y < S; y += 6) ctx.fillRect(0, y, S, 2); },
   clothes(ctx, S) {
     const r = rng(14), cols = ['#5b7bd5', '#d55b7b', '#e7c25a', '#6ec48a', '#9b6ad5', '#e98b4d'];
     for (let i = 0; i < 26; i++) { ctx.fillStyle = cols[i % cols.length]; ctx.beginPath(); ctx.ellipse(r() * S, r() * S, 30 + r() * 40, 14 + r() * 24, r() * 3, 0, 7); ctx.fill(); }
@@ -138,9 +156,18 @@ export function createMaterials(THREE) {
   basic('glow', { color: 0xfff1b8 });
   for (let i = 1; i <= 3; i++) lam('poster' + i, { map: tex((c, s) => painters.poster(c, s, i), 128, false) });
   lam('rug', { map: tex(painters.rug, 128, false) });
-  lam('mattress', { map: tex((c, s) => painters.fabricStripe(c, s, '#eaf0f6', '#cfdcea'), 128), tile: 6 });
+  lam('mattress', { map: tex(painters.sheet, 128), tile: 5 });
   lam('pillow', { map: tex((c, s) => { c.fillStyle = '#f5f1ea'; c.fillRect(0, 0, s, s); noise(c, s, 31, 25); }, 64), tile: 6 });
-  lam('blanket', { map: tex(painters.plaid, 128), tile: 6 });
+  lam('blanket', { map: tex(painters.quilt, 256), tile: 5 });
+  lam('sheet', { map: tex(painters.sheet, 128), tile: 5 });
+  lam('sofa', { map: tex(painters.sofa, 128), tile: 5 });
+  lam('rugWool', { map: tex(painters.rugWool, 128, false) });
+  lam('sisal', { map: tex(painters.sisal, 64), tile: 3 });
+  lam('leafTex', { map: tex(painters.leaf, 64, false) });
+  lam('clockFace', { map: tex(painters.clock, 128, false) });
+  lam('curtain', { map: tex(painters.curtain, 128), tile: 6 });
+  lam('water', { color: 0x6cc7e0, transparent: true, opacity: 0.35 });
+  basic('tv', { map: tex(painters.tv, 128, false) });
   lam('clothes', { map: tex(painters.clothes, 128), tile: 5 });
   lam('cardboard', { map: tex(painters.cardboard, 128), tile: 6 });
   lam('tape', { color: 0xe7d8aa });
