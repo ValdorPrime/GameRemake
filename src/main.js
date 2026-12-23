@@ -25,6 +25,10 @@ async function enterGame() {
     if (!THREE) THREE = await import('three');
     const { Game } = await import('./core/Game.js');
     if (game) { location.reload(); return; }
+    // Aspecto nuevo de la versión 1 (añade ?clasico a la dirección para ver el anterior)
+    const v1 = !new URLSearchParams(location.search).has('clasico');
+    const { applyV1 } = await import('./v1/look.js');
+    if (v1) (await import('./v1/cuy.js')).installCuy();
     game = new Game(THREE, {
       canvas: $('game'),
       touchRoot: $('play'),
@@ -39,6 +43,7 @@ async function enterGame() {
     });
     window.__game = game; // depuración y pruebas
     await game.init((f, label) => ui.setProgress(f, label), { name: ui.playerName(), typeIndex: ui.selected, forceRole: ui.role, style: ui.style });
+    if (v1) applyV1(THREE, game);
     ui.setHud(ui.playerName());
     ui.stopLoading();
     ui.showPlay();
