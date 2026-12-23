@@ -10,6 +10,7 @@ import { buildShelf } from './zones/Shelf.js';
 import { buildCage, chooseSpawns, CAGE } from './zones/Cage.js';
 import { buildSecrets } from './zones/Secrets.js';
 import { buildLounge } from './zones/Lounge.js';
+import { buildBedDecor } from '../v1/bed.js';
 
 // Escalón mínimo para ascensor de juguete (plataforma vertical entre el suelo y el escritorio)
 function buildLift(b) {
@@ -32,6 +33,7 @@ export function createWorld(sink = null) {
   buildSecrets(b);
   buildLounge(b);
   buildLift(b);
+  buildBedDecor(b);
 
   // El primer punto (el del jugador local) es el más cercano a la puerta de la jaula
   const door = [CAGE.x0 + 1, (CAGE.door.z0 + CAGE.door.z1) / 2];
