@@ -1,4 +1,5 @@
 // Versión 1: luz de atardecer, materiales con detalle y ajustes de cámara táctil.
+import { fitBody, slopePose } from './body.js';
 const SENS = [0.006, 0.0076, 0.0095]; // radianes por píxel: baja, media, alta
 
 function canvasTex(T, size, draw) {
@@ -87,7 +88,7 @@ export function applyV1(T, game) {
   paint(T, game.mats);
   lights(T, game);
   const cam = game.cam, controls = game.controls;
-  cam.pitch = 0.3; cam.targetDistance = cam.distance = 6.6;
+  cam.pitch = 0.3; cam.targetDistance = cam.distance = 5.8;
   sensitivityMenu(cam);
 
   const poll = controls.poll.bind(controls);
@@ -100,16 +101,24 @@ export function applyV1(T, game) {
   };
 
   const update = game.update.bind(game);
+  let pitch = 0, drop = 0;
   game.update = (dt) => {
     cam.autoFollow = !game.match.get('me').armed; // al apuntar, la cámara sólo la mueve el jugador
     game.cuy.carrying = game.carryingCap;
     update(dt);
-    const b = game.body;
+    const b = game.body, root = game.cuy.root, fx = Math.sin(root.rotation.y), fz = Math.cos(root.rotation.y);
+    const world = game.world.physics;
+    fitBody(world, b, fx, fz); // hocico y grupa no atraviesan muebles
+    const pose = slopePose(world, b, fx, fz), s = 1 - Math.exp(-12 * dt);
+    const lean = game.cuy.bip > 0.5 ? 0.35 : 1; // erguido se inclina menos
+    pitch += (pose.pitch * lean - pitch) * s; drop += (pose.drop - drop) * s;
+    root.rotation.order = 'YXZ'; root.rotation.x = -pitch;
+    root.position.set(b.x, b.y + drop, b.z);
     game.sun.position.set(b.x + 24, 25, b.z - 17); // sol bajo de la tarde: sombras largas
     if (game.carryingCap && game.cuy.torso) {
       game.cuy.root.updateMatrixWorld(true);
       game.cuy.root.localToWorld(game.capMesh.position.set(0, 1.26, 1.1));
-      game.capMesh.scale.setScalar(0.65);
+      game.capMesh.scale.setScalar(0.5);
     } else game.capMesh.scale.setScalar(1);
   };
   cam.snap(game.body.x, game.body.y, game.body.z);
