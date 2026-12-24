@@ -21,8 +21,12 @@ Requisitos acordados. **Aún no implementados**: se desarrollan en la fase de pa
 - La partida recibe las órdenes de cada participante (humano o bot) con el mismo formato.
 - GitHub Pages y Netlify sirven archivos estáticos: el multijugador necesita además un servicio en tiempo real (por decidir).
 
+## Objetos recogibles y armas de defensa (requisito pendiente)
+- Objetos dispersos por la habitación que se puedan recoger, con un botón para recoger en pantalla táctil.
+- Armas para que los supervivientes se defiendan: aturden al impostor 4 segundos, sin eliminarlo.
+- Al llevar un objeto o arma, el cuy camina erguido y lo sujeta con las patas.
+
 ## Por decidir
 - Máximo de participantes contando bots.
 - Tabla de reparto de roles para cada tamaño.
 - Qué ocurre con 1 participante y 0 bots (no hay rival): propuesta, modo de práctica y exploración.
-- Armas de supervivientes (acordado: aturden al impostor 4 segundos, sin eliminarlo).
