@@ -9,13 +9,15 @@ import { buildToys } from './zones/Toys.js';
 import { buildShelf } from './zones/Shelf.js';
 import { buildCage, chooseSpawns, CAGE } from './zones/Cage.js';
 import { buildSecrets } from './zones/Secrets.js';
-import { buildLounge } from './zones/Lounge.js';
+import { buildLounge, LOUNGE } from './zones/Lounge.js';
+import { buildBedDecor } from './zones/BedDecor.js';
+import { fixCollisions } from './Fixes.js';
 
 // Escalón mínimo para ascensor de juguete (plataforma vertical entre el suelo y el escritorio)
 function buildLift(b) {
-  b.mover({ min: [3, 5, -21], max: [7.4, 5.6, -16.6], axis: [0, 1, 0], amp: 5, period: 12, name: 'ascensor de juguete' }, (m) => {
-    m.solid(3, 5, -21, 7.4, 5.6, -16.6, 'cover1', { radius: 0.2 });
-    m.deco(3.4, 4.6, -20.6, 7.0, 5, -17, 'metal', { radius: 0.05 });
+  b.mover({ min: [3, 5, -19.95], max: [7.4, 5.6, -16.45], axis: [0, 1, 0], amp: 5, period: 12, name: 'ascensor de juguete' }, (m) => {
+    m.solid(3, 5, -19.95, 7.4, 5.6, -16.45, 'cover1', { radius: 0.2 });
+    m.deco(3.4, 4.6, -19.55, 7.0, 5, -16.85, 'metal', { radius: 0.05 });
   });
 }
 
@@ -30,8 +32,11 @@ export function createWorld(sink = null) {
   buildShelf(b);
   buildCage(b);
   buildSecrets(b);
+  LOUNGE.floorLamp = [-9, 0, 39.2]; // su base estaba en la vía del tren
   buildLounge(b);
   buildLift(b);
+  buildBedDecor(b);
+  fixCollisions(b);
 
   // El primer punto (el del jugador local) es el más cercano a la puerta de la jaula
   const door = [CAGE.x0 + 1, (CAGE.door.z0 + CAGE.door.z1) / 2];

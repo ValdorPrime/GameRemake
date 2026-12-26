@@ -23,9 +23,9 @@ async function enterGame() {
   try {
     ui.setProgress(0.01, 'Descargando el motor 3D');
     if (!THREE) THREE = await import('three');
-    const { Game } = await import('./core/Game.js');
+    const { GameView } = await import('./core/GameView.js');
     if (game) { location.reload(); return; }
-    game = new Game(THREE, {
+    game = new GameView(THREE, {
       canvas: $('game'),
       touchRoot: $('play'),
       onZone: (z) => ui.setZone(z),

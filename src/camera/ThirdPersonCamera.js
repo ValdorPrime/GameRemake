@@ -5,9 +5,9 @@ const wrap = (a) => a - TAU * Math.round(a / TAU);
 
 const FOLLOW_H = 14;          // seguimiento horizontal (1/s): antes ≈7.6
 const FOLLOW_V = 8;           // vertical más lento para no botar con cada salto
-const RECENTER_AFTER = 1.2;   // segundos sin tocar la cámara antes de recolocarse
-const RECENTER_RATE = 1.4;    // suavidad del recentrado (1/s)
-const RECENTER_CONE = 1.2;    // sólo si avanza hacia delante (±69°); de lado o atrás no gira
+const RECENTER_AFTER = 0.4;   // segundos sin tocar la cámara antes de recolocarse
+const RECENTER_RATE = 2.4;    // suavidad del recentrado (1/s)
+const RECENTER_CONE = 2.6;    // sigue los giros (±150°); si viene de frente no gira
 
 export class ThirdPersonCamera {
   constructor(THREE, camera, physics) {
@@ -39,8 +39,8 @@ export class ThirdPersonCamera {
     if (speed < 1.5 || speed > 30) return; // quieto o teletransporte
     const diff = wrap(Math.atan2(-vx, -vz) - this.yaw);
     if (Math.abs(diff) > RECENTER_CONE) return;
-    const c = Math.cos(diff);
-    this.yaw += diff * (1 - Math.exp(-RECENTER_RATE * c * c * c * c * dt));
+    const c = Math.cos(diff / 2); // de lado sigue con suavidad
+    this.yaw += diff * (1 - Math.exp(-RECENTER_RATE * c ** 6 * dt));
   }
 
   update(dt, px, py, pz, lookDX = 0, lookDY = 0, zoom = 0) {
@@ -64,8 +64,9 @@ export class ThirdPersonCamera {
     // Rayo desde el objetivo hacia atrás: acorta la distancia si choca (con margen)
     const hit = this.physics.raycast(this.smooth.x, this.smooth.y, this.smooth.z, dx, dy, dz, this.targetDistance + 0.4, true);
     const wanted = clamp(hit - 0.4, 0.6, this.targetDistance);
-    // Se acerca rápido (para no atravesar) y se aleja con suavidad
-    this.distance = wanted < this.distance ? wanted : this.distance + (wanted - this.distance) * Math.min(1, dt * 5 + (dt <= 0 ? 1 : 0));
+    // Se acerca rápido pero sin saltos (para no atravesar) y se aleja con suavidad
+    const rate = wanted < this.distance ? 22 : 5;
+    this.distance += (wanted - this.distance) * (dt <= 0 ? 1 : 1 - Math.exp(-rate * dt));
     this.camera.position.set(this.smooth.x + dx * this.distance, this.smooth.y + dy * this.distance, this.smooth.z + dz * this.distance);
     this.camera.lookAt(this.smooth.x, this.smooth.y + 0.05, this.smooth.z);
   }
